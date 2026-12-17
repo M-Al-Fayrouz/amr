@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>مكتب الهندسة • حسابات المشروعات والمقاولين</title>
+  <title>م. عمرو زيدان • حسابات المشروعات والمقاولين</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -69,6 +69,125 @@
       overscroll-behavior-y: contain;
     }
 
+    body.locked-body {
+      overflow: hidden;
+      height: 100vh;
+    }
+
+    /* PIN Lock Screen */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background:
+        radial-gradient(circle at 50% 15%, rgba(37, 99, 235, 0.25), transparent 55%),
+        linear-gradient(155deg, #070b14 0%, #0f172a 55%, #172554 100%);
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: opacity 0.4s var(--spring), transform 0.45s var(--spring), visibility 0.4s;
+    }
+    .lock-screen.unlocked {
+      opacity: 0;
+      transform: scale(1.04);
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .lock-card {
+      width: 100%;
+      max-width: 360px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      backdrop-filter: blur(16px);
+      border-radius: 28px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+    }
+    .lock-badge {
+      display: inline-block;
+      background: rgba(59, 130, 246, 0.18);
+      color: #93c5fd;
+      border: 1px solid rgba(147, 197, 253, 0.25);
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .lock-title { margin: 0; font-size: 1.35rem; font-weight: 800; }
+    .lock-sub { margin: 4px 0 18px; font-size: 0.84rem; color: #94a3b8; }
+
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 14px;
+      direction: ltr;
+    }
+    .pin-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid rgba(148, 163, 184, 0.45);
+      background: transparent;
+      transition: transform 0.2s var(--spring), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .pin-dot.filled {
+      background: #3b82f6;
+      border-color: #60a5fa;
+      transform: scale(1.15);
+      box-shadow: 0 0 14px rgba(59, 130, 246, 0.75);
+    }
+    .pin-dot.success {
+      background: #10b981;
+      border-color: #34d399;
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.85);
+    }
+    .pin-error {
+      min-height: 22px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #f87171;
+      margin-bottom: 12px;
+    }
+    .shake { animation: pinShake 0.36s ease; }
+    @keyframes pinShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-7px); }
+      80% { transform: translateX(7px); }
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      direction: ltr;
+    }
+    .key-btn {
+      height: 62px;
+      border-radius: 18px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      background: rgba(30, 41, 59, 0.72);
+      color: #f8fafc;
+      font-size: 1.35rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.16s var(--spring), background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .key-btn:hover { background: rgba(51, 65, 85, 0.9); border-color: rgba(148, 163, 184, 0.35); }
+    .key-btn:active { transform: scale(0.9); background: rgba(37, 99, 235, 0.45); }
+    .key-ghost { background: transparent; border-color: transparent; pointer-events: none; }
+    .key-del { font-size: 1rem; color: #cbd5e1; }
+
+    /* Pull-to-refresh & Toast */
     .ptr-indicator {
       position: fixed;
       top: -54px;
@@ -105,6 +224,7 @@
     }
     .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 
+    /* Topbar */
     .topbar {
       background: linear-gradient(135deg, #0b1324 0%, #172554 60%, #1e3a8a 100%);
       color: #fff;
@@ -124,7 +244,7 @@
       gap: 12px;
       flex-wrap: wrap;
     }
-    .brand-title { margin: 0; font-size: 1.3rem; font-weight: 800; letter-spacing: -0.3px; }
+    .brand-title { margin: 0; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.3px; }
     .brand-sub { margin: 2px 0 0; font-size: 0.8rem; color: #cbd5e1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .sync-pill {
       background: rgba(255,255,255,0.14);
@@ -161,7 +281,7 @@
     .btn-success { background: var(--emerald); color: #fff; }
     .btn-danger { background: var(--rose-bg); color: var(--rose); }
     .btn-danger:hover { background: var(--rose); color: #fff; }
-    .btn-sm { padding: 7px 12px; min-height: 36px; font-size: 0.82rem; border-radius: 10px; }
+    .btn-sm { padding: 6px 10px; min-height: 34px; font-size: 0.8rem; border-radius: 9px; }
 
     .project-bar {
       background: var(--surface);
@@ -342,7 +462,7 @@
     .prog > div { height: 100%; background: var(--copper); transition: width 0.4s var(--spring); }
 
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 720px; }
+    table { width: 100%; border-collapse: collapse; min-width: 740px; }
     th, td { padding: 12px; text-align: right; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
     th { background: var(--surface-2); color: var(--muted); font-weight: 800; }
     tr { transition: background 0.15s; }
@@ -351,6 +471,7 @@
     .b-in { background: var(--emerald-bg); color: var(--emerald); }
     .b-out { background: var(--rose-bg); color: var(--rose); }
     .b-pay { background: var(--copper-bg); color: var(--copper); }
+    .row-actions { display: flex; gap: 6px; align-items: center; }
 
     .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
     .chart-box { position: relative; height: 280px; }
@@ -405,13 +526,46 @@
     body.review-mode .review-banner { display: flex; }
 
     @media print {
-      .topbar, .tabs-wrap, .project-bar, .no-print, .btn, .filters, .toast, .ptr-indicator { display: none !important; }
+      .topbar, .tabs-wrap, .project-bar, .no-print, .btn, .filters, .toast, .ptr-indicator, .lock-screen { display: none !important; }
       body { background: #fff; color: #000; }
       .card, .kpi { box-shadow: none; border: 1px solid #ccc; }
     }
   </style>
 </head>
-<body>
+<body class="locked-body">
+
+<!-- PIN Lock Screen (Required on every visit) -->
+<div class="lock-screen" id="lockScreen" aria-modal="true" role="dialog">
+  <div class="lock-card" id="lockCard">
+    <div class="lock-badge">دخول آمن</div>
+    <h2 class="lock-title">م. عمرو زيدان</h2>
+    <p class="lock-sub">أدخل رمز المرور للوصول إلى الحسابات</p>
+
+    <div class="pin-dots" id="pinDots">
+      <span class="pin-dot"></span>
+      <span class="pin-dot"></span>
+      <span class="pin-dot"></span>
+      <span class="pin-dot"></span>
+    </div>
+
+    <div class="pin-error" id="pinError"></div>
+
+    <div class="keypad">
+      <button type="button" class="key-btn" onclick="pressPin('1')">1</button>
+      <button type="button" class="key-btn" onclick="pressPin('2')">2</button>
+      <button type="button" class="key-btn" onclick="pressPin('3')">3</button>
+      <button type="button" class="key-btn" onclick="pressPin('4')">4</button>
+      <button type="button" class="key-btn" onclick="pressPin('5')">5</button>
+      <button type="button" class="key-btn" onclick="pressPin('6')">6</button>
+      <button type="button" class="key-btn" onclick="pressPin('7')">7</button>
+      <button type="button" class="key-btn" onclick="pressPin('8')">8</button>
+      <button type="button" class="key-btn" onclick="pressPin('9')">9</button>
+      <button type="button" class="key-btn key-del" onclick="clearPin()">مسح</button>
+      <button type="button" class="key-btn" onclick="pressPin('0')">0</button>
+      <button type="button" class="key-btn key-del" onclick="backspacePin()">⌫</button>
+    </div>
+  </div>
+</div>
 
 <div class="ptr-indicator" id="ptrIndicator">🔄 جارٍ المزامنة مع Google Sheets...</div>
 <div class="toast" id="toast"></div>
@@ -419,9 +573,9 @@
 <header class="topbar">
   <div class="topbar-inner">
     <div>
-      <h1 class="brand-title">📐 حسابات المشروعات والمقاولين</h1>
+      <h1 class="brand-title">م. عمرو زيدان</h1>
       <div class="brand-sub">
-        <span>نظام متابعة هندسي ومالي</span>
+        <span>حسابات المشروعات والمقاولين</span>
         <span class="sync-pill" id="syncStatus">جوجل شيت: جاهز</span>
       </div>
     </div>
@@ -429,6 +583,7 @@
       <button class="btn btn-glass btn-sm" onclick="syncFromSheet(true)">🔄 مزامنة</button>
       <button class="btn btn-glass btn-sm" onclick="toggleTheme()" id="themeBtn">🌙 ليلي</button>
       <button class="btn btn-glass btn-sm" onclick="window.print()">🖨️ طباعة</button>
+      <button class="btn btn-glass btn-sm" onclick="lockApp()">🔒 قفل</button>
     </div>
   </div>
 </header>
@@ -439,11 +594,10 @@
       <label for="projectSelect">المشروع:</label>
       <select id="projectSelect" onchange="switchProject(this.value)"></select>
       <span class="project-meta-tag" id="projectLocationBadge" style="display:none;"></span>
-      <span class="project-meta-tag" id="projectBudgetBadge" style="display:none;"></span>
     </div>
     <div class="edit-only" style="display:flex; gap:8px; flex-wrap:wrap;">
       <button class="btn btn-primary btn-sm" onclick="openProjectModal('create')">➕ مشروع جديد</button>
-      <button class="btn btn-outline btn-sm" onclick="openProjectModal('rename')">✏️ تعديل المشروع</button>
+      <button class="btn btn-outline btn-sm" onclick="openProjectModal('rename')">✏️ تعديل الاسم</button>
       <button class="btn btn-danger btn-sm" onclick="deleteProject()">🗑️ حذف</button>
     </div>
   </section>
@@ -490,13 +644,6 @@
             <button class="btn btn-copper btn-sm" onclick="openTabByName('contractors')">👷 المقاولين</button>
             <button class="btn btn-outline btn-sm" onclick="exportCSV()">📥 تصدير CSV</button>
           </div>
-        </div>
-        <div id="budgetProgressBox" style="display:none; margin-bottom:16px; background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:14px;">
-          <div style="display:flex; justify-content:space-between; font-size:0.86rem; font-weight:800; margin-bottom:6px;">
-            <span id="budgetProgressText">استهلاك الميزانية التقديرية</span>
-            <span id="budgetProgressPct">0%</span>
-          </div>
-          <div class="prog"><div id="budgetProgressBar" style="width:0%"></div></div>
         </div>
         <p style="color:var(--muted); margin-top:0; font-size:0.9rem;">
           اسحب يمين أو شمال على الشاشة للتنقل بين الأقسام، أو اسحب لأسفل لتحديث البيانات من الشيت.
@@ -672,9 +819,69 @@
   </div>
 </main>
 
+<!-- Edit Transaction Modal -->
+<div class="modal-bg" id="editTxModal">
+  <div class="modal" style="max-width:560px;">
+    <div class="card-head">
+      <h2>✏️ تعديل الحركة</h2>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('editTxModal')">✖</button>
+    </div>
+    <form onsubmit="submitEditTransaction(event)">
+      <input type="hidden" id="editTxId" />
+      <div class="form-grid">
+        <div class="field">
+          <label>نوع الحركة</label>
+          <select id="editTxType" onchange="onEditTxTypeChange()">
+            <option value="expense">مصروف</option>
+            <option value="income">تحصيل</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>التاريخ</label>
+          <input type="date" id="editTxDate" required />
+        </div>
+        <div class="field">
+          <label>المبلغ (جنيه)</label>
+          <input type="number" id="editTxAmount" min="1" step="any" required />
+        </div>
+        <div class="field">
+          <label>التصنيف / البند</label>
+          <select id="editTxCategory" onchange="onEditCategoryChange()"></select>
+        </div>
+        <div class="field" id="editTxContractorWrap" style="display:none;">
+          <label>المقاول</label>
+          <select id="editTxContractor"></select>
+        </div>
+        <div class="field">
+          <label>طريقة الدفع</label>
+          <select id="editTxMethod">
+            <option value="كاش">كاش</option>
+            <option value="إنستاباي">إنستاباي</option>
+            <option value="فودافون كاش">فودافون كاش</option>
+            <option value="تحويل بنكي">تحويل بنكي</option>
+            <option value="شيك">شيك</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>رقم المستخلص / السند</label>
+          <input type="text" id="editTxRef" />
+        </div>
+        <div class="field full">
+          <label>البيان</label>
+          <input type="text" id="editTxNote" required />
+        </div>
+      </div>
+      <div style="margin-top:16px; display:flex; gap:8px; justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('editTxModal')">إلغاء</button>
+        <button type="submit" class="btn btn-primary">💾 حفظ التعديل</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <!-- Project Modal (Create / Edit) -->
 <div class="modal-bg" id="projectModal">
-  <div class="modal" style="max-width:480px;">
+  <div class="modal" style="max-width:460px;">
     <div class="card-head">
       <h2 id="projectModalTitle">🏗️ مشروع جديد</h2>
       <button class="btn btn-outline btn-sm" onclick="closeModal('projectModal')">✖</button>
@@ -684,13 +891,9 @@
         <label>اسم المشروع</label>
         <input type="text" id="pmName" placeholder="مثال: فيلا المنصورة الجديدة" required />
       </div>
-      <div class="field" style="margin-bottom:12px;">
+      <div class="field" style="margin-bottom:16px;">
         <label>الموقع / القطاع (اختياري)</label>
         <input type="text" id="pmLocation" placeholder="مثال: دمياط الجديدة - الحي الثالث" />
-      </div>
-      <div class="field" style="margin-bottom:16px;">
-        <label>الميزانية التقديرية للمشروع (اختياري - جنيه)</label>
-        <input type="number" id="pmBudget" min="0" step="any" placeholder="0" />
       </div>
       <div style="display:flex; gap:8px; justify-content:flex-end;">
         <button type="button" class="btn btn-outline" onclick="closeModal('projectModal')">إلغاء</button>
@@ -796,7 +999,7 @@
             <th>طريقة الدفع</th>
             <th>رقم السند</th>
             <th>البيان</th>
-            <th class="no-print edit-only">حذف</th>
+            <th class="no-print edit-only">إجراء</th>
           </tr>
         </thead>
         <tbody id="cmPaymentsBody"></tbody>
@@ -806,16 +1009,94 @@
 </div>
 
 <script>
-  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzI58CJTmlKwVKy9LaFJMAyAq5KGk6RvGLbz8wRjMoshPEA3RkmPV9-7a3qiN4I7cH82A/exec';
-  const LOCAL_KEY = 'eng_ledger_state_v4';
+  const _endpoint = 'https://script.google.com/macros/s/AKfycbzI58CJTmlKwVKy9LaFJMAyAq5KGk6RvGLbz8wRjMoshPEA3RkmPV9-7a3qiN4I7cH82A/exec';
+  const _cacheKey = 'amr_zidan_ledger_cache_v5';
+  const _keyDigest = 'a7c667d78734d7c12d8aa5b48e582a2a8981e06626a59d295f665f5bc28687c7';
 
   const EXPENSE_CATS = ['دفعات مقاولين', 'مستخلصات', 'عهد ومهمات', 'مشتريات وخامات', 'مصروفات هندسية', 'تراخيص ورسوم', 'نقل وانتقالات', 'أخرى'];
   const INCOME_CATS = ['تحصيلات عملاء', 'دفعة مقدمة', 'مستخلص جاري', 'إيرادات أخرى'];
 
+  let _pinBuffer = '';
   let state = { currentProjectId: null, projects: [], dark: false, reviewMode: false };
   let projectModalMode = 'create';
   let activeContractorId = null;
   let chartExp = null, chartCmp = null;
+
+  async function _digestText(str) {
+    const buf = new TextEncoder().encode(str);
+    const hash = await crypto.subtle.digest('SHA-256', buf);
+    return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function _renderPinDots(mode = '') {
+    const dots = document.querySelectorAll('#pinDots .pin-dot');
+    dots.forEach((d, idx) => {
+      d.classList.remove('filled', 'success');
+      if (mode === 'success') {
+        d.classList.add('success');
+      } else if (idx < _pinBuffer.length) {
+        d.classList.add('filled');
+      }
+    });
+  }
+
+  function _triggerPinShake(msg) {
+    const card = document.getElementById('lockCard');
+    const err = document.getElementById('pinError');
+    err.textContent = msg || 'الرمز غير صحيح';
+    card.classList.remove('shake');
+    void card.offsetWidth;
+    card.classList.add('shake');
+    setTimeout(() => {
+      _pinBuffer = '';
+      _renderPinDots();
+    }, 320);
+  }
+
+  async function pressPin(digit) {
+    if (_pinBuffer.length >= 4) return;
+    document.getElementById('pinError').textContent = '';
+    _pinBuffer += digit;
+    _renderPinDots();
+
+    if (_pinBuffer.length === 4) {
+      const candidate = await _digestText(_pinBuffer);
+      if (candidate === _keyDigest) {
+        _renderPinDots('success');
+        document.getElementById('pinError').style.color = '#34d399';
+        document.getElementById('pinError').textContent = 'تم التحقق بنجاح';
+        setTimeout(() => {
+          document.getElementById('lockScreen').classList.add('unlocked');
+          document.body.classList.remove('locked-body');
+          positionIndicator(document.querySelector('.tab-btn.active'));
+        }, 280);
+      } else {
+        document.getElementById('pinError').style.color = '#f87171';
+        _triggerPinShake('رمز المرور غير صحيح');
+      }
+    }
+  }
+
+  function backspacePin() {
+    if (!_pinBuffer.length) return;
+    _pinBuffer = _pinBuffer.slice(0, -1);
+    document.getElementById('pinError').textContent = '';
+    _renderPinDots();
+  }
+
+  function clearPin() {
+    _pinBuffer = '';
+    document.getElementById('pinError').textContent = '';
+    _renderPinDots();
+  }
+
+  function lockApp() {
+    _pinBuffer = '';
+    _renderPinDots();
+    document.getElementById('pinError').textContent = '';
+    document.getElementById('lockScreen').classList.remove('unlocked');
+    document.body.classList.add('locked-body');
+  }
 
   function uid(prefix = 'id') {
     return prefix + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
@@ -835,7 +1116,7 @@
   }
 
   function saveLocal() {
-    localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
+    localStorage.setItem(_cacheKey, JSON.stringify(state));
   }
 
   function getProject() {
@@ -857,7 +1138,7 @@
     saveLocal();
     setSyncPill('جوجل شيت: جارٍ الحفظ...');
     try {
-      await fetch(SCRIPT_URL, {
+      await fetch(_endpoint, {
         method: 'POST',
         mode: 'no-cors',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -881,7 +1162,7 @@
   async function deleteRecordOnSheet(id) {
     saveLocal();
     try {
-      await fetch(SCRIPT_URL, {
+      await fetch(_endpoint, {
         method: 'POST',
         mode: 'no-cors',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -894,7 +1175,7 @@
   async function syncFromSheet(notify = false) {
     setSyncPill('جوجل شيت: جارٍ الجلب...');
     try {
-      const res = await fetch(SCRIPT_URL);
+      const res = await fetch(_endpoint);
       const json = await res.json();
       if (!json.ok || !Array.isArray(json.records)) throw new Error('Invalid response');
 
@@ -906,7 +1187,6 @@
             id: pData.id || r.projectId,
             name: pData.name || r.projectName || 'مشروع',
             location: pData.location || '',
-            budget: parseFloat(pData.budget) || 0,
             contractors: [],
             transactions: []
           });
@@ -917,7 +1197,7 @@
         const pid = r.projectId || (r.data && r.data.projectId);
         if (!pid) return;
         if (!projMap.has(pid)) {
-          projMap.set(pid, { id: pid, name: r.projectName || 'مشروع', location: '', budget: 0, contractors: [], transactions: [] });
+          projMap.set(pid, { id: pid, name: r.projectName || 'مشروع', location: '', contractors: [], transactions: [] });
         }
         const p = projMap.get(pid);
         if (r.recordType === 'contractor' && r.data) {
@@ -1022,7 +1302,7 @@
     }, { passive: true });
   }
 
-  // Project Modal Logic (replaces ugly browser prompt)
+  // Project Modal Logic (No estimated budget)
   function openProjectModal(mode) {
     projectModalMode = mode;
     const p = getProject();
@@ -1031,13 +1311,11 @@
       document.getElementById('projectModalSubmit').textContent = '💾 إنشاء المشروع';
       document.getElementById('pmName').value = '';
       document.getElementById('pmLocation').value = '';
-      document.getElementById('pmBudget').value = '';
     } else {
       document.getElementById('projectModalTitle').textContent = '✏️ تعديل بيانات المشروع';
       document.getElementById('projectModalSubmit').textContent = '💾 حفظ التعديلات';
       document.getElementById('pmName').value = p.name || '';
       document.getElementById('pmLocation').value = p.location || '';
-      document.getElementById('pmBudget').value = p.budget || '';
     }
     openModal('projectModal');
   }
@@ -1046,25 +1324,23 @@
     e.preventDefault();
     const name = document.getElementById('pmName').value.trim();
     const location = document.getElementById('pmLocation').value.trim();
-    const budget = parseFloat(document.getElementById('pmBudget').value) || 0;
     if (!name) return;
 
     if (projectModalMode === 'create') {
-      const proj = { id: uid('proj'), name, location, budget, contractors: [], transactions: [] };
+      const proj = { id: uid('proj'), name, location, contractors: [], transactions: [] };
       state.projects.push(proj);
       state.currentProjectId = proj.id;
       closeModal('projectModal');
       renderAll();
-      await pushRecord('project', proj, { id: proj.id, name: proj.name, location: proj.location, budget: proj.budget });
+      await pushRecord('project', proj, { id: proj.id, name: proj.name, location: proj.location });
       showToast('تم إنشاء المشروع بنجاح');
     } else {
       const p = getProject();
       p.name = name;
       p.location = location;
-      p.budget = budget;
       closeModal('projectModal');
       renderAll();
-      await pushRecord('project', p, { id: p.id, name: p.name, location: p.location, budget: p.budget });
+      await pushRecord('project', p, { id: p.id, name: p.name, location: p.location });
       showToast('تم تحديث بيانات المشروع');
     }
   }
@@ -1074,18 +1350,11 @@
     sel.innerHTML = state.projects.map(p => `<option value="${p.id}" ${p.id === state.currentProjectId ? 'selected' : ''}>${p.name}</option>`).join('');
     const cur = getProject();
     const locEl = document.getElementById('projectLocationBadge');
-    const budEl = document.getElementById('projectBudgetBadge');
     if (cur && cur.location) {
       locEl.textContent = '📍 ' + cur.location;
       locEl.style.display = 'inline-block';
     } else {
       locEl.style.display = 'none';
-    }
-    if (cur && cur.budget > 0) {
-      budEl.textContent = '🎯 ميزانية: ' + fmt(cur.budget);
-      budEl.style.display = 'inline-block';
-    } else {
-      budEl.style.display = 'none';
     }
   }
 
@@ -1158,6 +1427,85 @@
     openTabByName('ledger');
     await pushRecord('transaction', p, tx);
     showToast('تم حفظ الحركة في الشيت');
+  }
+
+  // Edit Transaction Modal Logic
+  function openEditTransaction(id) {
+    const p = getProject();
+    const tx = p.transactions.find(t => t.id === id);
+    if (!tx) return;
+
+    document.getElementById('editTxId').value = tx.id;
+    document.getElementById('editTxType').value = tx.type;
+    onEditTxTypeChange(tx.category);
+    document.getElementById('editTxDate').value = tx.date;
+    document.getElementById('editTxAmount').value = tx.amount;
+    onEditCategoryChange(tx.contractorId);
+    document.getElementById('editTxMethod').value = tx.method || 'كاش';
+    document.getElementById('editTxRef').value = tx.ref || '';
+    document.getElementById('editTxNote').value = tx.note || '';
+
+    openModal('editTxModal');
+  }
+
+  function onEditTxTypeChange(selectedCat = null) {
+    const type = document.getElementById('editTxType').value;
+    const cats = type === 'income' ? INCOME_CATS : EXPENSE_CATS;
+    const sel = document.getElementById('editTxCategory');
+    sel.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
+    if (selectedCat && cats.includes(selectedCat)) {
+      sel.value = selectedCat;
+    }
+    onEditCategoryChange();
+  }
+
+  function onEditCategoryChange(selectedContractorId = null) {
+    const cat = document.getElementById('editTxCategory').value;
+    const wrap = document.getElementById('editTxContractorWrap');
+    const p = getProject();
+    if (cat === 'دفعات مقاولين') {
+      wrap.style.display = 'flex';
+      const sel = document.getElementById('editTxContractor');
+      sel.innerHTML = (p.contractors || []).length
+        ? p.contractors.map(c => `<option value="${c.id}">${c.name} (${c.role})</option>`).join('')
+        : '<option value="">أضف مقاولاً أولاً</option>';
+      if (selectedContractorId) sel.value = selectedContractorId;
+    } else {
+      wrap.style.display = 'none';
+    }
+  }
+
+  async function submitEditTransaction(e) {
+    e.preventDefault();
+    const p = getProject();
+    const id = document.getElementById('editTxId').value;
+    const idx = p.transactions.findIndex(t => t.id === id);
+    if (idx === -1) return;
+
+    const type = document.getElementById('editTxType').value;
+    const category = document.getElementById('editTxCategory').value;
+    const contractorId = category === 'دفعات مقاولين' ? document.getElementById('editTxContractor').value : null;
+
+    const updatedTx = {
+      ...p.transactions[idx],
+      type,
+      date: document.getElementById('editTxDate').value,
+      amount: parseFloat(document.getElementById('editTxAmount').value),
+      category,
+      contractorId,
+      method: document.getElementById('editTxMethod').value,
+      ref: document.getElementById('editTxRef').value.trim(),
+      note: document.getElementById('editTxNote').value.trim()
+    };
+
+    p.transactions[idx] = updatedTx;
+    closeModal('editTxModal');
+    renderAll();
+    if (activeContractorId && document.getElementById('contractorModal').classList.contains('open')) {
+      openContractorDetail(activeContractorId);
+    }
+    await pushRecord('transaction', p, updatedTx);
+    showToast('تم تعديل الحركة وحفظها في الشيت');
   }
 
   async function deleteTransaction(id) {
@@ -1256,7 +1604,12 @@
             <td><span class="badge b-pay">${t.method || 'كاش'}</span></td>
             <td>${t.ref || '-'}</td>
             <td>${t.note}</td>
-            <td class="no-print edit-only"><button class="btn btn-danger btn-sm" onclick="deleteTransaction('${t.id}')">حذف</button></td>
+            <td class="no-print edit-only">
+              <div class="row-actions">
+                <button class="btn btn-outline btn-sm" onclick="openEditTransaction('${t.id}')">تعديل</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteTransaction('${t.id}')">حذف</button>
+              </div>
+            </td>
           </tr>
         `).join('')
       : `<tr><td colspan="6" class="empty">لا توجد دفعات مسجلة لهذا المقاول.</td></tr>`;
@@ -1316,17 +1669,6 @@
     document.getElementById('kpiContractors').textContent = fmt(conPaid);
     document.getElementById('kpiContractorsCount').textContent = `${(p.contractors || []).length} مقاول`;
 
-    const budBox = document.getElementById('budgetProgressBox');
-    if (p && p.budget > 0) {
-      const pct = Math.min(100, Math.round((exp / p.budget) * 100));
-      budBox.style.display = 'block';
-      document.getElementById('budgetProgressText').textContent = `المنصرف ${fmt(exp)} من ميزانية ${fmt(p.budget)}`;
-      document.getElementById('budgetProgressPct').textContent = `${pct}%`;
-      document.getElementById('budgetProgressBar').style.width = `${pct}%`;
-    } else {
-      budBox.style.display = 'none';
-    }
-
     const recent = [...p.transactions].sort((a,b) => b.date.localeCompare(a.date)).slice(0, 6);
     document.getElementById('recentTxBody').innerHTML = recent.length
       ? recent.map(t => `
@@ -1378,7 +1720,12 @@
             <td style="color:var(--emerald);font-weight:700;">${t.type === 'income' ? fmt(t.amount) : '-'}</td>
             <td style="color:var(--rose);font-weight:700;">${t.type === 'expense' ? fmt(t.amount) : '-'}</td>
             <td style="font-weight:800;">${fmt(t.run)}</td>
-            <td class="no-print edit-only"><button class="btn btn-danger btn-sm" onclick="deleteTransaction('${t.id}')">حذف</button></td>
+            <td class="no-print edit-only">
+              <div class="row-actions">
+                <button class="btn btn-outline btn-sm" onclick="openEditTransaction('${t.id}')">تعديل</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteTransaction('${t.id}')">حذف</button>
+              </div>
+            </td>
           </tr>
         `).join('')
       : `<tr><td colspan="8" class="empty">لا توجد نتائج.</td></tr>`;
@@ -1456,13 +1803,13 @@
   }
 
   function init() {
-    const saved = localStorage.getItem(LOCAL_KEY);
+    const saved = localStorage.getItem(_cacheKey);
     if (saved) {
       try { state = { ...state, ...JSON.parse(saved) }; } catch(e) {}
     }
     if (!state.projects || !state.projects.length) {
       const id = uid('proj');
-      state.projects = [{ id, name: 'مشروع جديد', location: '', budget: 0, contractors: [], transactions: [] }];
+      state.projects = [{ id, name: 'مشروع جديد', location: '', contractors: [], transactions: [] }];
       state.currentProjectId = id;
       saveLocal();
     }
