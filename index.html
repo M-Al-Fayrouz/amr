@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>مكتب الهندسة • حسابات المشروعات والمقاولين</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --grid-line: rgba(15, 23, 42, 0.04);
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #5b6b82;
+      --border: #dbe3ee;
+      --navy: #0f172a;
+      --blue: #1d4ed8;
+      --copper: #b45309;
+      --copper-bg: #fef3c7;
+      --emerald: #047857;
+      --emerald-bg: #d1fae5;
+      --rose: #b91c1c;
+      --rose-bg: #fee2e2;
+      --radius: 18px;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.dark {
+      --bg: #090d16;
+      --grid-line: rgba(148, 163, 184, 0.05);
+      --surface: #111827;
+      --surface-2: #0b1120;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #1e293b;
+      --navy: #3b82f6;
+      --blue: #3b82f6;
+      --copper: #f59e0b;
+      --copper-bg: rgba(245, 158, 11, 0.14);
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --rose: #f87171;
+      --rose-bg: rgba(248, 113, 113, 0.14);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Cairo', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      transition: background-color 0.35s var(--spring), color 0.35s var(--spring);
+      padding-bottom: 64px;
+      overscroll-behavior-y: contain;
+    }
+
+    .ptr-indicator {
+      position: fixed;
+      top: -54px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 18px;
+      border-radius: 99px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: var(--shadow);
+      z-index: 90;
+      transition: top 0.25s var(--spring);
+    }
+    .ptr-indicator.visible { top: 76px; }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 22px;
+      border-radius: 99px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      z-index: 200;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.28);
+      opacity: 0;
+      transition: transform 0.35s var(--spring), opacity 0.3s ease;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    .topbar {
+      background: linear-gradient(135deg, #0b1324 0%, #172554 60%, #1e3a8a 100%);
+      color: #fff;
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      box-shadow: 0 8px 24px rgba(11, 19, 36, 0.2);
+    }
+    .topbar-inner {
+      max-width: 1160px;
+      margin: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand-title { margin: 0; font-size: 1.3rem; font-weight: 800; letter-spacing: -0.3px; }
+    .brand-sub { margin: 2px 0 0; font-size: 0.8rem; color: #cbd5e1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .sync-pill {
+      background: rgba(255,255,255,0.14);
+      padding: 2px 10px;
+      border-radius: 99px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .container { max-width: 1160px; margin: 18px auto 0; padding: 0 16px; }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      min-height: 42px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.2s var(--spring), background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn:active { transform: scale(0.94); }
+    .btn-primary { background: var(--blue); color: #fff; box-shadow: 0 4px 14px rgba(29, 78, 216, 0.25); }
+    .btn-glass { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+    .btn-glass:hover { background: rgba(255,255,255,0.22); }
+    .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { background: var(--surface-2); }
+    .btn-copper { background: var(--copper); color: #fff; }
+    .btn-success { background: var(--emerald); color: #fff; }
+    .btn-danger { background: var(--rose-bg); color: var(--rose); }
+    .btn-danger:hover { background: var(--rose); color: #fff; }
+    .btn-sm { padding: 7px 12px; min-height: 36px; font-size: 0.82rem; border-radius: 10px; }
+
+    .project-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--copper);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .project-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex: 1; }
+    .project-left label { font-weight: 800; color: var(--muted); font-size: 0.9rem; }
+
+    select, input, textarea {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 13px;
+      min-height: 42px;
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      transition: transform 0.25s var(--spring);
+    }
+    .kpi:active { transform: scale(0.98); }
+    .kpi .k-label { font-size: 0.85rem; font-weight: 700; color: var(--muted); }
+    .kpi .k-val { font-size: 1.72rem; font-weight: 800; margin: 6px 0 2px; }
+    .kpi.inc .k-val { color: var(--emerald); }
+    .kpi.exp .k-val { color: var(--rose); }
+    .kpi.bal .k-val { color: var(--copper); }
+    .kpi.con .k-val { color: var(--blue); }
+    .kpi .k-sub { font-size: 0.78rem; color: var(--muted); }
+
+    .tabs-wrap {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 6px;
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .tabs-wrap::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      min-width: max-content;
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      min-height: 42px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: color 0.25s ease, transform 0.2s var(--spring);
+    }
+    .tab-btn:active { transform: scale(0.95); }
+    .tab-btn.active { color: #fff; }
+    .tab-indicator {
+      position: absolute;
+      top: 6px;
+      bottom: 6px;
+      background: linear-gradient(135deg, #172554, #1d4ed8);
+      border-radius: 12px;
+      z-index: 1;
+      transition: left 0.35s var(--spring), width 0.35s var(--spring);
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+    }
+
+    .swipe-stage { touch-action: pan-y; }
+    .tab-panel { display: none; }
+    .tab-panel.active {
+      display: block;
+      animation: panelEnter 0.36s var(--spring);
+    }
+    @keyframes panelEnter {
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .card-head h2 { margin: 0; font-size: 1.15rem; font-weight: 800; }
+
+    .quick-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s var(--spring), border-color 0.2s;
+    }
+    .chip:hover { border-color: var(--blue); }
+    .chip:active { transform: scale(0.92); background: var(--blue); color: #fff; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 0.85rem; font-weight: 700; color: var(--muted); }
+    .full { grid-column: 1 / -1; }
+
+    .contractors-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(285px, 1fr)); gap: 14px; }
+    .c-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      cursor: pointer;
+      transition: transform 0.25s var(--spring), border-color 0.2s, box-shadow 0.25s;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .c-card:hover { border-color: var(--copper); box-shadow: var(--shadow); }
+    .c-card:active { transform: scale(0.97); }
+    .c-top { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
+    .c-name { margin: 0; font-size: 1.1rem; font-weight: 800; }
+    .c-tag { background: var(--copper-bg); color: var(--copper); padding: 3px 10px; border-radius: 99px; font-size: 0.78rem; font-weight: 800; }
+    .c-meta { display: flex; justify-content: space-between; font-size: 0.88rem; border-top: 1px dashed var(--border); padding-top: 10px; }
+    .prog { height: 7px; background: var(--border); border-radius: 99px; overflow: hidden; }
+    .prog > div { height: 100%; background: var(--copper); transition: width 0.4s var(--spring); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; }
+    th, td { padding: 12px; text-align: right; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+    th { background: var(--surface-2); color: var(--muted); font-weight: 800; }
+    tr { transition: background 0.15s; }
+    tr:hover td { background: var(--surface-2); }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 0.78rem; font-weight: 800; }
+    .b-in { background: var(--emerald-bg); color: var(--emerald); }
+    .b-out { background: var(--rose-bg); color: var(--rose); }
+    .b-pay { background: var(--copper-bg); color: var(--copper); }
+
+    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .chart-box { position: relative; height: 280px; }
+    .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .filters input, .filters select { flex: 1; min-width: 150px; }
+    .empty { text-align: center; padding: 34px 16px; color: var(--muted); }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.65);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 120;
+      padding: 14px;
+    }
+    .modal-bg.open { display: flex; animation: fadeBg 0.22s ease; }
+    @keyframes fadeBg { from { opacity: 0; } to { opacity: 1; } }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      width: 100%;
+      max-width: 800px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+      animation: modalPop 0.32s var(--spring);
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: translateY(24px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    body.review-mode .edit-only { display: none !important; }
+    .review-banner {
+      display: none;
+      background: var(--copper-bg);
+      color: var(--copper);
+      border: 1px solid var(--copper);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+      justify-content: space-between;
+      align-items: center;
+    }
+    body.review-mode .review-banner { display: flex; }
+
+    @media print {
+      .topbar, .tabs-wrap, .project-bar, .no-print, .btn, .filters, .toast, .ptr-indicator { display: none !important; }
+      body { background: #fff; color: #000; }
+      .card, .kpi { box-shadow: none; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="ptr-indicator" id="ptrIndicator">🔄 جارٍ المزامنة مع Google Sheets...</div>
+<div class="toast" id="toast"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div>
+      <h1 class="brand-title">📐 حسابات المشروعات والمقاولين</h1>
+      <div class="brand-sub">
+        <span>نظام متابعة هندسي ومالي</span>
+        <span class="sync-pill" id="syncStatus">جوجل شيت: جاهز</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-glass btn-sm" onclick="syncFromSheet(true)">🔄 مزامنة</button>
+      <button class="btn btn-glass btn-sm" onclick="toggleTheme()" id="themeBtn">🌙 ليلي</button>
+      <button class="btn btn-glass btn-sm" onclick="window.print()">🖨️ طباعة</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="project-bar">
+    <div class="project-left">
+      <label for="projectSelect">المشروع:</label>
+      <select id="projectSelect" onchange="switchProject(this.value)"></select>
+    </div>
+    <div class="edit-only" style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn btn-primary btn-sm" onclick="createProject()">➕ مشروع جديد</button>
+      <button class="btn btn-outline btn-sm" onclick="renameProject()">✏️ تعديل الاسم</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteProject()">🗑️ حذف</button>
+    </div>
+  </section>
+
+  <section class="kpis">
+    <div class="kpi inc">
+      <div class="k-label">إجمالي التحصيل</div>
+      <div class="k-val" id="kpiIncome">0</div>
+      <div class="k-sub">جنيه مصري</div>
+    </div>
+    <div class="kpi exp">
+      <div class="k-label">إجمالي المصروفات</div>
+      <div class="k-val" id="kpiExpense">0</div>
+      <div class="k-sub">شامل دفعات المقاولين</div>
+    </div>
+    <div class="kpi bal">
+      <div class="k-label">صافي الرصيد</div>
+      <div class="k-val" id="kpiBalance">0</div>
+      <div class="k-sub">الرصيد الجاري للمشروع</div>
+    </div>
+    <div class="kpi con">
+      <div class="k-label">مدفوعات المقاولين</div>
+      <div class="k-val" id="kpiContractors">0</div>
+      <div class="k-sub" id="kpiContractorsCount">0 مقاول</div>
+    </div>
+  </section>
+
+  <nav class="tabs-wrap" id="tabsWrap">
+    <div class="tab-indicator" id="tabIndicator"></div>
+    <button class="tab-btn active" data-tab="home" onclick="openTab('home', this)">🏠 الرئيسية</button>
+    <button class="tab-btn" data-tab="contractors" onclick="openTab('contractors', this)">👷 المقاولين</button>
+    <button class="tab-btn edit-only" data-tab="add" onclick="openTab('add', this)">➕ إضافة حركة</button>
+    <button class="tab-btn" data-tab="ledger" onclick="openTab('ledger', this)">📋 كشف الحساب</button>
+    <button class="tab-btn" data-tab="analytics" onclick="openTab('analytics', this)">📊 تحليل المصروفات</button>
+  </nav>
+
+  <div class="swipe-stage" id="swipeStage">
+    <section id="tab-home" class="tab-panel active">
+      <div class="card">
+        <div class="card-head">
+          <h2>ملخص المشروع وأحدث الحركات</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm edit-only" onclick="openTabByName('add')">➕ إضافة حركة</button>
+            <button class="btn btn-copper btn-sm" onclick="openTabByName('contractors')">👷 المقاولين</button>
+            <button class="btn btn-outline btn-sm" onclick="exportCSV()">📥 تصدير CSV</button>
+          </div>
+        </div>
+        <p style="color:var(--muted); margin-top:0; font-size:0.9rem;">
+          اسحب يمين أو شمال على الشاشة للتنقل بين الأقسام، أو اسحب لأسفل لتحديث البيانات من الشيت.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>التاريخ</th>
+                <th>البيان</th>
+                <th>التصنيف</th>
+                <th>طريقة الدفع</th>
+                <th>النوع</th>
+                <th>المبلغ</th>
+              </tr>
+            </thead>
+            <tbody id="recentTxBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-contractors" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <h2>👷 المقاولين وكشوف دفعاتهم</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" onclick="toggleReviewMode()" id="reviewBtn">👁️ وضع عرض للمقاول</button>
+            <button class="btn btn-primary btn-sm edit-only" onclick="openModal('addContractorModal')">➕ إضافة مقاول</button>
+          </div>
+        </div>
+        <div class="review-banner">
+          <span>وضع العرض نشط: إخفاء أدوات التعديل والحذف أثناء المراجعة.</span>
+          <button class="btn btn-copper btn-sm" onclick="toggleReviewMode()">إنهاء العرض</button>
+        </div>
+        <div class="contractors-grid" id="contractorsGrid"></div>
+      </div>
+    </section>
+
+    <section id="tab-add" class="tab-panel edit-only">
+      <div class="card">
+        <div class="card-head"><h2>➕ تسجيل حركة جديدة</h2></div>
+        <form id="txForm" onsubmit="saveTransaction(event)">
+          <div class="form-grid">
+            <div class="field">
+              <label>نوع الحركة</label>
+              <select id="txType" onchange="onTxTypeChange()">
+                <option value="expense">مصروف</option>
+                <option value="income">تحصيل</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>التاريخ</label>
+              <input type="date" id="txDate" required />
+            </div>
+            <div class="field">
+              <label>المبلغ (جنيه)</label>
+              <input type="number" id="txAmount" min="1" step="any" placeholder="0" required />
+              <div class="quick-chips">
+                <span class="chip" onclick="addQuickAmount('txAmount', 1000)">+1,000</span>
+                <span class="chip" onclick="addQuickAmount('txAmount', 5000)">+5,000</span>
+                <span class="chip" onclick="addQuickAmount('txAmount', 10000)">+10,000</span>
+                <span class="chip" onclick="addQuickAmount('txAmount', 50000)">+50,000</span>
+              </div>
+            </div>
+            <div class="field">
+              <label>التصنيف</label>
+              <select id="txCategory" onchange="onCategoryChange()"></select>
+            </div>
+            <div class="field" id="txContractorWrap" style="display:none;">
+              <label>المقاول</label>
+              <select id="txContractor"></select>
+            </div>
+            <div class="field">
+              <label>طريقة الدفع</label>
+              <select id="txMethod">
+                <option value="كاش">كاش</option>
+                <option value="إنستاباي">إنستاباي</option>
+                <option value="فودافون كاش">فودافون كاش</option>
+                <option value="تحويل بنكي">تحويل بنكي</option>
+                <option value="شيك">شيك</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>رقم السند / الإيصال (اختياري)</label>
+              <input type="text" id="txRef" placeholder="مثال: 204" />
+            </div>
+            <div class="field full">
+              <label>البيان</label>
+              <input type="text" id="txNote" placeholder="تفاصيل الحركة أو الدفعة..." required />
+            </div>
+          </div>
+          <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary">💾 حفظ الحركة</button>
+            <button type="button" class="btn btn-outline" onclick="document.getElementById('txForm').reset(); setDefaultDate(); onTxTypeChange();">تفريغ</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="tab-ledger" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <h2>📋 كشف الحساب</h2>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-outline btn-sm" onclick="exportCSV()">📥 CSV</button>
+            <button class="btn btn-primary btn-sm" onclick="window.print()">🖨️ طباعة</button>
+          </div>
+        </div>
+        <div class="filters">
+          <input type="text" id="filterSearch" placeholder="بحث في البيان أو السند..." oninput="renderLedger()" />
+          <select id="filterType" onchange="renderLedger()">
+            <option value="all">كل الأنواع</option>
+            <option value="income">تحصيل</option>
+            <option value="expense">مصروف</option>
+          </select>
+          <select id="filterMethod" onchange="renderLedger()">
+            <option value="all">كل طرق الدفع</option>
+            <option value="كاش">كاش</option>
+            <option value="إنستاباي">إنستاباي</option>
+            <option value="فودافون كاش">فودافون كاش</option>
+            <option value="تحويل بنكي">تحويل بنكي</option>
+            <option value="شيك">شيك</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>التاريخ</th>
+                <th>البيان</th>
+                <th>التصنيف</th>
+                <th>طريقة الدفع</th>
+                <th>تحصيل</th>
+                <th>مصروف</th>
+                <th>الرصيد</th>
+                <th class="no-print edit-only">إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-analytics" class="tab-panel">
+      <div class="charts-grid">
+        <div class="card">
+          <div class="card-head"><h2>توزيع المصروفات</h2></div>
+          <div class="chart-box"><canvas id="expenseChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>التحصيل مقابل المصروفات</h2></div>
+          <div class="chart-box"><canvas id="compareChart"></canvas></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>تفصيل البنود والنسب</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>البند / التصنيف</th>
+                <th>الإجمالي</th>
+                <th>النسبة</th>
+              </tr>
+            </thead>
+            <tbody id="analyticsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="modal-bg" id="addContractorModal">
+  <div class="modal" style="max-width:480px;">
+    <div class="card-head">
+      <h2>➕ إضافة مقاول</h2>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('addContractorModal')">✖</button>
+    </div>
+    <form onsubmit="saveContractor(event)">
+      <div class="field" style="margin-bottom:12px;">
+        <label>اسم المقاول</label>
+        <input type="text" id="cName" required />
+      </div>
+      <div class="field" style="margin-bottom:12px;">
+        <label>التخصص</label>
+        <input type="text" id="cRole" placeholder="مثال: كهرباء، سباكة، محارة" required />
+      </div>
+      <div class="field" style="margin-bottom:12px;">
+        <label>رقم الهاتف (اختياري)</label>
+        <input type="text" id="cPhone" />
+      </div>
+      <div class="field" style="margin-bottom:16px;">
+        <label>إجمالي الاتفاق (اختياري)</label>
+        <input type="number" id="cBudget" min="0" step="any" placeholder="0" />
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('addContractorModal')">إلغاء</button>
+        <button type="submit" class="btn btn-primary">💾 حفظ المقاول</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-bg" id="contractorModal">
+  <div class="modal">
+    <div class="card-head">
+      <div>
+        <h2 id="cmName"></h2>
+        <span class="c-tag" id="cmRole"></span>
+        <span id="cmPhone" style="font-size:0.84rem; color:var(--muted); margin-right:8px;"></span>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-danger btn-sm edit-only" onclick="deleteCurrentContractor()">🗑️ حذف</button>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('contractorModal')">✖ إغلاق</button>
+      </div>
+    </div>
+
+    <div class="kpis" style="grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); margin-bottom:14px;">
+      <div class="kpi exp" style="padding:12px;">
+        <div class="k-label">إجمالي ما أخذه</div>
+        <div class="k-val" id="cmPaid" style="font-size:1.35rem;">0</div>
+      </div>
+      <div class="kpi bal" style="padding:12px;">
+        <div class="k-label">إجمالي الاتفاق</div>
+        <div class="k-val" id="cmBudget" style="font-size:1.35rem;">0</div>
+      </div>
+      <div class="kpi inc" style="padding:12px;">
+        <div class="k-label">المتبقي</div>
+        <div class="k-val" id="cmRem" style="font-size:1.35rem;">0</div>
+      </div>
+    </div>
+
+    <form class="edit-only" onsubmit="saveContractorPayment(event)" style="background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:14px; margin-bottom:16px;">
+      <div style="font-weight:800; margin-bottom:10px; font-size:0.95rem;">💸 تسجيل دفعة جديدة للمقاول</div>
+      <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:10px;">
+        <div>
+          <input type="number" id="cpAmount" placeholder="المبلغ" min="1" step="any" required style="width:100%;" />
+          <div class="quick-chips">
+            <span class="chip" onclick="addQuickAmount('cpAmount', 5000)">+5k</span>
+            <span class="chip" onclick="addQuickAmount('cpAmount', 10000)">+10k</span>
+            <span class="chip" onclick="addQuickAmount('cpAmount', 50000)">+50k</span>
+          </div>
+        </div>
+        <input type="date" id="cpDate" required />
+        <select id="cpMethod">
+          <option value="كاش">كاش</option>
+          <option value="إنستاباي">إنستاباي</option>
+          <option value="فودافون كاش">فودافون كاش</option>
+          <option value="تحويل بنكي">تحويل بنكي</option>
+          <option value="شيك">شيك</option>
+        </select>
+        <input type="text" id="cpRef" placeholder="رقم الإيصال (اختياري)" />
+        <input type="text" id="cpNote" class="full" placeholder="البيان (مثال: دفعة تحت الحساب)" required />
+      </div>
+      <button type="submit" class="btn btn-success btn-sm" style="margin-top:10px;">✅ حفظ الدفعة</button>
+    </form>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>التاريخ</th>
+            <th>المبلغ</th>
+            <th>طريقة الدفع</th>
+            <th>رقم السند</th>
+            <th>البيان</th>
+            <th class="no-print edit-only">حذف</th>
+          </tr>
+        </thead>
+        <tbody id="cmPaymentsBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzI58CJTmlKwVKy9LaFJMAyAq5KGk6RvGLbz8wRjMoshPEA3RkmPV9-7a3qiN4I7cH82A/exec';
+  const LOCAL_KEY = 'eng_ledger_state_v3';
+
+  const EXPENSE_CATS = ['دفعات مقاولين', 'أعمال ميدانية', 'مشتريات وخامات', 'مصروفات هندسية', 'تراخيص ورسوم', 'نقل وانتقالات', 'أخرى'];
+  const INCOME_CATS = ['تحصيلات عملاء', 'دفعة مقدمة', 'مستخلص', 'إيرادات أخرى'];
+
+  let state = { currentProjectId: null, projects: [], dark: false, reviewMode: false };
+  let activeContractorId = null;
+  let chartExp = null, chartCmp = null;
+
+  function uid(prefix = 'id') {
+    return prefix + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+  }
+  function fmt(n) { return Number(n || 0).toLocaleString('en-US'); }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  function setSyncPill(text) {
+    document.getElementById('syncStatus').textContent = text;
+  }
+
+  function saveLocal() {
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
+  }
+
+  function getProject() {
+    return state.projects.find(p => p.id === state.currentProjectId) || state.projects[0];
+  }
+
+  function setDefaultDate() {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('txDate').value = today;
+    document.getElementById('cpDate').value = today;
+  }
+
+  function addQuickAmount(inputId, addVal) {
+    const el = document.getElementById(inputId);
+    el.value = (parseFloat(el.value) || 0) + addVal;
+  }
+
+  async function pushRecord(recordType, project, dataObj) {
+    saveLocal();
+    setSyncPill('جوجل شيت: جارٍ الحفظ...');
+    try {
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'upsert',
+          record: {
+            id: dataObj.id,
+            recordType,
+            projectId: project.id,
+            projectName: project.name,
+            data: dataObj
+          }
+        })
+      });
+      setSyncPill('جوجل شيت: محفوظ');
+    } catch (err) {
+      setSyncPill('جوجل شيت: حفظ محلي');
+    }
+  }
+
+  async function deleteRecordOnSheet(id) {
+    saveLocal();
+    try {
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'delete', record: { id } })
+      });
+      setSyncPill('جوجل شيت: محدّث');
+    } catch (err) {}
+  }
+
+  async function syncFromSheet(notify = false) {
+    setSyncPill('جوجل شيت: جارٍ الجلب...');
+    try {
+      const res = await fetch(SCRIPT_URL);
+      const json = await res.json();
+      if (!json.ok || !Array.isArray(json.records)) throw new Error('Invalid response');
+
+      const projMap = new Map();
+      json.records.forEach(r => {
+        if (r.recordType === 'project') {
+          const pData = r.data || {};
+          projMap.set(pData.id || r.projectId, {
+            id: pData.id || r.projectId,
+            name: pData.name || r.projectName || 'مشروع',
+            contractors: [],
+            transactions: []
+          });
+        }
+      });
+
+      json.records.forEach(r => {
+        const pid = r.projectId || (r.data && r.data.projectId);
+        if (!pid) return;
+        if (!projMap.has(pid)) {
+          projMap.set(pid, { id: pid, name: r.projectName || 'مشروع', contractors: [], transactions: [] });
+        }
+        const p = projMap.get(pid);
+        if (r.recordType === 'contractor' && r.data) {
+          p.contractors.push(r.data);
+        } else if (r.recordType === 'transaction' && r.data) {
+          p.transactions.push(r.data);
+        }
+      });
+
+      if (projMap.size > 0) {
+        const arr = Array.from(projMap.values());
+        const keepId = projMap.has(state.currentProjectId) ? state.currentProjectId : arr[0].id;
+        state.projects = arr;
+        state.currentProjectId = keepId;
+        saveLocal();
+        renderAll();
+      }
+      setSyncPill('جوجل شيت: متصل');
+      if (notify) showToast('تمت المزامنة مع Google Sheets');
+    } catch (err) {
+      setSyncPill('جوجل شيت: وضع محلي');
+      if (notify) showToast('تعذر الجلب الآن، المعروض أحدث حفظ محلي');
+    }
+  }
+
+  function toggleTheme() {
+    state.dark = !state.dark;
+    document.body.classList.toggle('dark', state.dark);
+    document.getElementById('themeBtn').textContent = state.dark ? '☀️ نهاري' : '🌙 ليلي';
+    saveLocal();
+    renderAnalytics();
+  }
+  function toggleReviewMode() {
+    state.reviewMode = !state.reviewMode;
+    document.body.classList.toggle('review-mode', state.reviewMode);
+    document.getElementById('reviewBtn').textContent = state.reviewMode ? '✏️ إنهاء وضع العرض' : '👁️ وضع عرض للمقاول';
+    saveLocal();
+  }
+
+  function positionIndicator(btn) {
+    const ind = document.getElementById('tabIndicator');
+    if (!btn || !ind) return;
+    ind.style.width = btn.offsetWidth + 'px';
+    ind.style.left = btn.offsetLeft + 'px';
+  }
+  function openTab(id, btn) {
+    if (state.reviewMode && id === 'add') id = 'home';
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    const targetBtn = btn || document.querySelector(`.tab-btn[data-tab="${id}"]`);
+    if (targetBtn) {
+      targetBtn.classList.add('active');
+      positionIndicator(targetBtn);
+    }
+    if (id === 'analytics') renderAnalytics();
+    if (id === 'contractors') renderContractors();
+    if (id === 'ledger') renderLedger();
+  }
+  function openTabByName(id) { openTab(id, null); }
+
+  function setupGestures() {
+    const stage = document.getElementById('swipeStage');
+    const ptr = document.getElementById('ptrIndicator');
+    let startX = 0, startY = 0, pullingTop = false;
+
+    stage.addEventListener('touchstart', e => {
+      if (e.touches.length !== 1) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      pullingTop = window.scrollY <= 2;
+    }, { passive: true });
+
+    stage.addEventListener('touchmove', e => {
+      if (!pullingTop || e.touches.length !== 1) return;
+      const dy = e.touches[0].clientY - startY;
+      if (dy > 65) ptr.classList.add('visible');
+    }, { passive: true });
+
+    stage.addEventListener('touchend', async e => {
+      if (!e.changedTouches.length) return;
+      const endX = e.changedTouches[0].clientX;
+      const endY = e.changedTouches[0].clientY;
+      const dx = endX - startX;
+      const dy = endY - startY;
+
+      if (pullingTop && dy > 85) {
+        await syncFromSheet(true);
+      }
+      ptr.classList.remove('visible');
+      pullingTop = false;
+
+      if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        const visibleTabs = Array.from(document.querySelectorAll('.tab-btn')).filter(b => getComputedStyle(b).display !== 'none');
+        const curIdx = visibleTabs.findIndex(b => b.classList.contains('active'));
+        if (dx < 0 && curIdx < visibleTabs.length - 1) {
+          visibleTabs[curIdx + 1].click();
+        } else if (dx > 0 && curIdx > 0) {
+          visibleTabs[curIdx - 1].click();
+        }
+      }
+    }, { passive: true });
+  }
+
+  function renderProjectSelect() {
+    const sel = document.getElementById('projectSelect');
+    sel.innerHTML = state.projects.map(p => `<option value="${p.id}" ${p.id === state.currentProjectId ? 'selected' : ''}>${p.name}</option>`).join('');
+  }
+  function switchProject(id) {
+    state.currentProjectId = id;
+    saveLocal();
+    renderAll();
+  }
+  async function createProject() {
+    const name = prompt('اسم المشروع الجديد:');
+    if (!name || !name.trim()) return;
+    const proj = { id: uid('proj'), name: name.trim(), contractors: [], transactions: [] };
+    state.projects.push(proj);
+    state.currentProjectId = proj.id;
+    renderAll();
+    await pushRecord('project', proj, { id: proj.id, name: proj.name });
+    showToast('تم إنشاء المشروع');
+  }
+  async function renameProject() {
+    const p = getProject();
+    const name = prompt('الاسم الجديد للمشروع:', p.name);
+    if (!name || !name.trim()) return;
+    p.name = name.trim();
+    renderProjectSelect();
+    await pushRecord('project', p, { id: p.id, name: p.name });
+    showToast('تم تعديل الاسم');
+  }
+  async function deleteProject() {
+    if (state.projects.length <= 1) return showToast('يجب وجود مشروع واحد على الأقل');
+    if (!confirm('حذف المشروع نهائياً؟')) return;
+    const old = getProject();
+    state.projects = state.projects.filter(p => p.id !== old.id);
+    state.currentProjectId = state.projects[0].id;
+    renderAll();
+    await deleteRecordOnSheet(old.id);
+    (old.contractors || []).forEach(c => deleteRecordOnSheet(c.id));
+    (old.transactions || []).forEach(t => deleteRecordOnSheet(t.id));
+    showToast('تم حذف المشروع');
+  }
+
+  function onTxTypeChange() {
+    const type = document.getElementById('txType').value;
+    const cats = type === 'income' ? INCOME_CATS : EXPENSE_CATS;
+    document.getElementById('txCategory').innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
+    onCategoryChange();
+  }
+  function onCategoryChange() {
+    const cat = document.getElementById('txCategory').value;
+    const wrap = document.getElementById('txContractorWrap');
+    const p = getProject();
+    if (cat === 'دفعات مقاولين') {
+      wrap.style.display = 'flex';
+      const sel = document.getElementById('txContractor');
+      sel.innerHTML = (p.contractors || []).length
+        ? p.contractors.map(c => `<option value="${c.id}">${c.name} (${c.role})</option>`).join('')
+        : '<option value="">أضف مقاولاً أولاً</option>';
+    } else {
+      wrap.style.display = 'none';
+    }
+  }
+
+  async function saveTransaction(e) {
+    e.preventDefault();
+    const p = getProject();
+    const type = document.getElementById('txType').value;
+    const category = document.getElementById('txCategory').value;
+    const contractorId = category === 'دفعات مقاولين' ? document.getElementById('txContractor').value : null;
+    if (category === 'دفعات مقاولين' && !contractorId) {
+      return showToast('أضف مقاولاً من قسم المقاولين أولاً');
+    }
+    const tx = {
+      id: uid('tx'),
+      projectId: p.id,
+      type,
+      date: document.getElementById('txDate').value,
+      amount: parseFloat(document.getElementById('txAmount').value),
+      category,
+      contractorId,
+      method: document.getElementById('txMethod').value,
+      ref: document.getElementById('txRef').value.trim(),
+      note: document.getElementById('txNote').value.trim()
+    };
+    p.transactions.push(tx);
+    e.target.reset();
+    setDefaultDate();
+    onTxTypeChange();
+    renderAll();
+    openTabByName('ledger');
+    await pushRecord('transaction', p, tx);
+    showToast('تم حفظ الحركة في الشيت');
+  }
+
+  async function deleteTransaction(id) {
+    if (!confirm('حذف هذه الحركة؟')) return;
+    const p = getProject();
+    p.transactions = p.transactions.filter(t => t.id !== id);
+    renderAll();
+    if (activeContractorId && document.getElementById('contractorModal').classList.contains('open')) {
+      openContractorDetail(activeContractorId);
+    }
+    await deleteRecordOnSheet(id);
+    showToast('تم الحذف');
+  }
+
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  async function saveContractor(e) {
+    e.preventDefault();
+    const p = getProject();
+    const c = {
+      id: uid('con'),
+      projectId: p.id,
+      name: document.getElementById('cName').value.trim(),
+      role: document.getElementById('cRole').value.trim(),
+      phone: document.getElementById('cPhone').value.trim(),
+      budget: parseFloat(document.getElementById('cBudget').value) || 0
+    };
+    p.contractors.push(c);
+    e.target.reset();
+    closeModal('addContractorModal');
+    renderAll();
+    await pushRecord('contractor', p, c);
+    showToast('تم إضافة المقاول');
+  }
+
+  function renderContractors() {
+    const p = getProject();
+    const grid = document.getElementById('contractorsGrid');
+    const list = p.contractors || [];
+    if (!list.length) {
+      grid.innerHTML = `<div class="empty full">لا يوجد مقاولون مسجلون في هذا المشروع.</div>`;
+      return;
+    }
+    grid.innerHTML = list.map(c => {
+      const pays = p.transactions.filter(t => t.contractorId === c.id && t.type === 'expense');
+      const paid = pays.reduce((s, t) => s + t.amount, 0);
+      const pct = c.budget > 0 ? Math.min(100, Math.round((paid / c.budget) * 100)) : 0;
+      return `
+        <div class="c-card" onclick="openContractorDetail('${c.id}')">
+          <div class="c-top">
+            <div>
+              <h3 class="c-name">👷 ${c.name}</h3>
+              <div style="font-size:0.8rem; color:var(--muted);">${c.phone || 'بدون هاتف'}</div>
+            </div>
+            <span class="c-tag">${c.role}</span>
+          </div>
+          <div class="c-meta">
+            <div><span style="color:var(--muted);">المصروف له:</span> <strong style="color:var(--rose);">${fmt(paid)}</strong></div>
+            <div><span style="color:var(--muted);">الدفعات:</span> <strong>${pays.length}</strong></div>
+          </div>
+          ${c.budget > 0 ? `
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:0.78rem; color:var(--muted); margin-bottom:4px;">
+                <span>المتبقي: ${fmt(Math.max(0, c.budget - paid))}</span>
+                <span>${pct}%</span>
+              </div>
+              <div class="prog"><div style="width:${pct}%"></div></div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
+  function openContractorDetail(id) {
+    activeContractorId = id;
+    const p = getProject();
+    const c = (p.contractors || []).find(x => x.id === id);
+    if (!c) return;
+    const pays = p.transactions.filter(t => t.contractorId === id && t.type === 'expense').sort((a,b) => b.date.localeCompare(a.date));
+    const paid = pays.reduce((s, t) => s + t.amount, 0);
+
+    document.getElementById('cmName').textContent = '👷 ' + c.name;
+    document.getElementById('cmRole').textContent = c.role;
+    document.getElementById('cmPhone').textContent = c.phone ? '📞 ' + c.phone : '';
+    document.getElementById('cmPaid').textContent = fmt(paid);
+    document.getElementById('cmBudget').textContent = c.budget > 0 ? fmt(c.budget) : '-';
+    document.getElementById('cmRem').textContent = c.budget > 0 ? fmt(c.budget - paid) : '-';
+
+    document.getElementById('cmPaymentsBody').innerHTML = pays.length
+      ? pays.map(t => `
+          <tr>
+            <td>${t.date}</td>
+            <td style="font-weight:800; color:var(--rose);">${fmt(t.amount)}</td>
+            <td><span class="badge b-pay">${t.method || 'كاش'}</span></td>
+            <td>${t.ref || '-'}</td>
+            <td>${t.note}</td>
+            <td class="no-print edit-only"><button class="btn btn-danger btn-sm" onclick="deleteTransaction('${t.id}')">حذف</button></td>
+          </tr>
+        `).join('')
+      : `<tr><td colspan="6" class="empty">لا توجد دفعات مسجلة لهذا المقاول.</td></tr>`;
+
+    openModal('contractorModal');
+  }
+
+  async function saveContractorPayment(e) {
+    e.preventDefault();
+    if (!activeContractorId) return;
+    const p = getProject();
+    const c = p.contractors.find(x => x.id === activeContractorId);
+    const tx = {
+      id: uid('tx'),
+      projectId: p.id,
+      type: 'expense',
+      date: document.getElementById('cpDate').value,
+      amount: parseFloat(document.getElementById('cpAmount').value),
+      category: 'دفعات مقاولين',
+      contractorId: activeContractorId,
+      method: document.getElementById('cpMethod').value,
+      ref: document.getElementById('cpRef').value.trim(),
+      note: `${c.name} - ${document.getElementById('cpNote').value.trim()}`
+    };
+    p.transactions.push(tx);
+    e.target.reset();
+    setDefaultDate();
+    renderAll();
+    openContractorDetail(activeContractorId);
+    await pushRecord('transaction', p, tx);
+    showToast('تم تسجيل الدفعة في الشيت');
+  }
+
+  async function deleteCurrentContractor() {
+    if (!confirm('حذف المقاول؟')) return;
+    const p = getProject();
+    const id = activeContractorId;
+    p.contractors = p.contractors.filter(c => c.id !== id);
+    closeModal('contractorModal');
+    renderAll();
+    await deleteRecordOnSheet(id);
+    showToast('تم حذف المقاول');
+  }
+
+  function renderAll() {
+    const p = getProject();
+    renderProjectSelect();
+    onCategoryChange();
+
+    const inc = p.transactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+    const exp = p.transactions.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+    const conPaid = p.transactions.filter(t => t.type === 'expense' && t.category === 'دفعات مقاولين').reduce((s, t) => s + t.amount, 0);
+
+    document.getElementById('kpiIncome').textContent = fmt(inc);
+    document.getElementById('kpiExpense').textContent = fmt(exp);
+    document.getElementById('kpiBalance').textContent = fmt(inc - exp);
+    document.getElementById('kpiContractors').textContent = fmt(conPaid);
+    document.getElementById('kpiContractorsCount').textContent = `${(p.contractors || []).length} مقاول`;
+
+    const recent = [...p.transactions].sort((a,b) => b.date.localeCompare(a.date)).slice(0, 6);
+    document.getElementById('recentTxBody').innerHTML = recent.length
+      ? recent.map(t => `
+          <tr>
+            <td>${t.date}</td>
+            <td>${t.note}</td>
+            <td>${t.category}</td>
+            <td><span class="badge b-pay">${t.method || 'كاش'}</span></td>
+            <td><span class="badge ${t.type === 'income' ? 'b-in' : 'b-out'}">${t.type === 'income' ? 'تحصيل' : 'مصروف'}</span></td>
+            <td style="font-weight:800; color:${t.type === 'income' ? 'var(--emerald)' : 'var(--rose)'}">${fmt(t.amount)}</td>
+          </tr>
+        `).join('')
+      : `<tr><td colspan="6" class="empty">لا توجد حركات مسجلة بعد.</td></tr>`;
+
+    renderContractors();
+    renderLedger();
+    renderAnalytics();
+    positionIndicator(document.querySelector('.tab-btn.active'));
+  }
+
+  function renderLedger() {
+    const p = getProject();
+    const q = document.getElementById('filterSearch').value.toLowerCase();
+    const ft = document.getElementById('filterType').value;
+    const fm = document.getElementById('filterMethod').value;
+
+    let run = 0;
+    const rows = [...p.transactions]
+      .sort((a,b) => a.date.localeCompare(b.date))
+      .map(t => {
+        run += (t.type === 'income' ? t.amount : -t.amount);
+        return { ...t, run };
+      })
+      .filter(t => {
+        if (ft !== 'all' && t.type !== ft) return false;
+        if (fm !== 'all' && (t.method || 'كاش') !== fm) return false;
+        if (q && !`${t.note} ${t.category} ${t.ref || ''}`.toLowerCase().includes(q)) return false;
+        return true;
+      })
+      .reverse();
+
+    document.getElementById('ledgerBody').innerHTML = rows.length
+      ? rows.map(t => `
+          <tr>
+            <td>${t.date}</td>
+            <td><strong>${t.note}</strong>${t.ref ? `<div style="font-size:0.75rem;color:var(--muted);">سند: ${t.ref}</div>` : ''}</td>
+            <td>${t.category}</td>
+            <td><span class="badge b-pay">${t.method || 'كاش'}</span></td>
+            <td style="color:var(--emerald);font-weight:700;">${t.type === 'income' ? fmt(t.amount) : '-'}</td>
+            <td style="color:var(--rose);font-weight:700;">${t.type === 'expense' ? fmt(t.amount) : '-'}</td>
+            <td style="font-weight:800;">${fmt(t.run)}</td>
+            <td class="no-print edit-only"><button class="btn btn-danger btn-sm" onclick="deleteTransaction('${t.id}')">حذف</button></td>
+          </tr>
+        `).join('')
+      : `<tr><td colspan="8" class="empty">لا توجد نتائج.</td></tr>`;
+  }
+
+  function renderAnalytics() {
+    const p = getProject();
+    const map = {};
+    let totalExp = 0, totalInc = 0;
+    p.transactions.forEach(t => {
+      if (t.type === 'expense') {
+        map[t.category] = (map[t.category] || 0) + t.amount;
+        totalExp += t.amount;
+      } else {
+        totalInc += t.amount;
+      }
+    });
+
+    const labels = Object.keys(map);
+    const values = Object.values(map);
+    const txt = state.dark ? '#f8fafc' : '#0f172a';
+
+    document.getElementById('analyticsTableBody').innerHTML = labels.length
+      ? labels.map((l, i) => `
+          <tr>
+            <td><strong>${l}</strong></td>
+            <td style="color:var(--rose);font-weight:800;">${fmt(values[i])}</td>
+            <td>${totalExp ? Math.round((values[i] / totalExp) * 100) : 0}%</td>
+          </tr>
+        `).join('')
+      : `<tr><td colspan="3" class="empty">لا توجد مصروفات بعد.</td></tr>`;
+
+    if (chartExp) chartExp.destroy();
+    const ctx1 = document.getElementById('expenseChart');
+    if (ctx1) {
+      chartExp = new Chart(ctx1, {
+        type: 'doughnut',
+        data: {
+          labels: labels.length ? labels : ['لا توجد بيانات'],
+          datasets: [{ data: values.length ? values : [1], backgroundColor: ['#b45309','#1d4ed8','#b91c1c','#047857','#6d28d9','#0e7490','#64748b'] }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: txt } } } }
+      });
+    }
+
+    if (chartCmp) chartCmp.destroy();
+    const ctx2 = document.getElementById('compareChart');
+    if (ctx2) {
+      chartCmp = new Chart(ctx2, {
+        type: 'bar',
+        data: {
+          labels: ['التحصيل', 'المصروفات', 'الصافي'],
+          datasets: [{ label: 'جنيه', data: [totalInc, totalExp, totalInc - totalExp], backgroundColor: ['#047857', '#b91c1c', '#b45309'], borderRadius: 8 }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { x: { ticks: { color: txt } }, y: { ticks: { color: txt } } }
+        }
+      });
+    }
+  }
+
+  function exportCSV() {
+    const p = getProject();
+    let csv = '\uFEFFالتاريخ,النوع,التصنيف,طريقة الدفع,رقم السند,البيان,المبلغ\n';
+    p.transactions.forEach(t => {
+      csv += `${t.date},${t.type === 'income' ? 'تحصيل' : 'مصروف'},${t.category},${t.method || 'كاش'},${t.ref || ''},"${t.note}",${t.amount}\n`;
+    });
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${p.name}.csv`;
+    a.click();
+  }
+
+  function init() {
+    const saved = localStorage.getItem(LOCAL_KEY);
+    if (saved) {
+      try { state = { ...state, ...JSON.parse(saved) }; } catch(e) {}
+    }
+    if (!state.projects || !state.projects.length) {
+      const id = uid('proj');
+      state.projects = [{ id, name: 'مشروع جديد', contractors: [], transactions: [] }];
+      state.currentProjectId = id;
+      saveLocal();
+    }
+    if (state.dark) {
+      document.body.classList.add('dark');
+      document.getElementById('themeBtn').textContent = '☀️ نهاري';
+    }
+    if (state.reviewMode) {
+      document.body.classList.add('review-mode');
+      document.getElementById('reviewBtn').textContent = '✏️ إنهاء وضع العرض';
+    }
+    setDefaultDate();
+    onTxTypeChange();
+    setupGestures();
+    window.addEventListener('resize', () => positionIndicator(document.querySelector('.tab-btn.active')));
+    renderAll();
+    syncFromSheet(false);
+  }
+
+  init();
+</script>
+</body>
+</html>
