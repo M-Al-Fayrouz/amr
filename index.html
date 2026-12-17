@@ -184,10 +184,8 @@
     }
     .key-btn:hover { background: rgba(51, 65, 85, 0.9); border-color: rgba(148, 163, 184, 0.35); }
     .key-btn:active { transform: scale(0.9); background: rgba(37, 99, 235, 0.45); }
-    .key-ghost { background: transparent; border-color: transparent; pointer-events: none; }
     .key-del { font-size: 1rem; color: #cbd5e1; }
 
-    /* Pull-to-refresh & Toast */
     .ptr-indicator {
       position: fixed;
       top: -54px;
@@ -224,7 +222,6 @@
     }
     .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 
-    /* Topbar */
     .topbar {
       background: linear-gradient(135deg, #0b1324 0%, #172554 60%, #1e3a8a 100%);
       color: #fff;
@@ -534,7 +531,7 @@
 </head>
 <body class="locked-body">
 
-<!-- PIN Lock Screen (Required on every visit) -->
+<!-- PIN Lock Screen -->
 <div class="lock-screen" id="lockScreen" aria-modal="true" role="dialog">
   <div class="lock-card" id="lockCard">
     <div class="lock-badge">دخول آمن</div>
@@ -879,7 +876,7 @@
   </div>
 </div>
 
-<!-- Project Modal (Create / Edit) -->
+<!-- Project Modal -->
 <div class="modal-bg" id="projectModal">
   <div class="modal" style="max-width:460px;">
     <div class="card-head">
@@ -1009,93 +1006,148 @@
 </div>
 
 <script>
-  const _endpoint = 'https://script.google.com/macros/s/AKfycbzI58CJTmlKwVKy9LaFJMAyAq5KGk6RvGLbz8wRjMoshPEA3RkmPV9-7a3qiN4I7cH82A/exec';
-  const _cacheKey = 'amr_zidan_ledger_cache_v5';
-  const _keyDigest = 'a7c667d78734d7c12d8aa5b48e582a2a8981e06626a59d295f665f5bc28687c7';
+  const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbzI58CJTmlKwVKy9LaFJMAyAq5KGk6RvGLbz8wRjMoshPEA3RkmPV9-7a3qiN4I7cH82A/exec';
+  const CACHE_KEY = 'amr_zidan_ledger_cache_v6';
 
   const EXPENSE_CATS = ['دفعات مقاولين', 'مستخلصات', 'عهد ومهمات', 'مشتريات وخامات', 'مصروفات هندسية', 'تراخيص ورسوم', 'نقل وانتقالات', 'أخرى'];
   const INCOME_CATS = ['تحصيلات عملاء', 'دفعة مقدمة', 'مستخلص جاري', 'إيرادات أخرى'];
 
-  let _pinBuffer = '';
+  let pinDigits = '';
+  let verifiedPin = '';
   let state = { currentProjectId: null, projects: [], dark: false, reviewMode: false };
   let projectModalMode = 'create';
   let activeContractorId = null;
   let chartExp = null, chartCmp = null;
 
-  async function _digestText(str) {
-    const buf = new TextEncoder().encode(str);
-    const hash = await crypto.subtle.digest('SHA-256', buf);
-    return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
-  }
-
-  function _renderPinDots(mode = '') {
+  function renderPinDots(mode = '') {
     const dots = document.querySelectorAll('#pinDots .pin-dot');
     dots.forEach((d, idx) => {
       d.classList.remove('filled', 'success');
-      if (mode === 'success') {
-        d.classList.add('success');
-      } else if (idx < _pinBuffer.length) {
-        d.classList.add('filled');
-      }
+      if (mode === 'success') d.classList.add('success');
+      else if (idx < pinDigits.length) d.classList.add('filled');
     });
   }
 
-  function _triggerPinShake(msg) {
+  function shakePin(msg) {
     const card = document.getElementById('lockCard');
     const err = document.getElementById('pinError');
+    err.style.color = '#f87171';
     err.textContent = msg || 'الرمز غير صحيح';
     card.classList.remove('shake');
     void card.offsetWidth;
     card.classList.add('shake');
     setTimeout(() => {
-      _pinBuffer = '';
-      _renderPinDots();
+      pinDigits = '';
+      renderPinDots();
     }, 320);
   }
 
   async function pressPin(digit) {
-    if (_pinBuffer.length >= 4) return;
+    if (pinDigits.length >= 4) return;
     document.getElementById('pinError').textContent = '';
-    _pinBuffer += digit;
-    _renderPinDots();
+    pinDigits += digit;
+    renderPinDots();
 
-    if (_pinBuffer.length === 4) {
-      const candidate = await _digestText(_pinBuffer);
-      if (candidate === _keyDigest) {
-        _renderPinDots('success');
+    if (pinDigits.length === 4) {
+      const candidatePin = pinDigits;
+      document.getElementById('pinError').style.color = '#93c5fd';
+      document.getElementById('pinError').textContent = 'جارٍ التحقق...';
+
+      const ok = await verifyPinWithServer(candidatePin);
+      if (ok) {
+        verifiedPin = candidatePin;
+        renderPinDots('success');
         document.getElementById('pinError').style.color = '#34d399';
-        document.getElementById('pinError').textContent = 'تم التحقق بنجاح';
+        document.getElementById('pinError').textContent = 'تم الدخول';
         setTimeout(() => {
           document.getElementById('lockScreen').classList.add('unlocked');
           document.body.classList.remove('locked-body');
           positionIndicator(document.querySelector('.tab-btn.active'));
-        }, 280);
+          syncFromSheet(false);
+        }, 250);
       } else {
-        document.getElementById('pinError').style.color = '#f87171';
-        _triggerPinShake('رمز المرور غير صحيح');
+        shakePin('رمز الدخول غير صحيح');
       }
     }
   }
 
   function backspacePin() {
-    if (!_pinBuffer.length) return;
-    _pinBuffer = _pinBuffer.slice(0, -1);
+    if (!pinDigits.length) return;
+    pinDigits = pinDigits.slice(0, -1);
     document.getElementById('pinError').textContent = '';
-    _renderPinDots();
+    renderPinDots();
   }
 
   function clearPin() {
-    _pinBuffer = '';
+    pinDigits = '';
     document.getElementById('pinError').textContent = '';
-    _renderPinDots();
+    renderPinDots();
   }
 
   function lockApp() {
-    _pinBuffer = '';
-    _renderPinDots();
+    verifiedPin = '';
+    pinDigits = '';
+    renderPinDots();
     document.getElementById('pinError').textContent = '';
     document.getElementById('lockScreen').classList.remove('unlocked');
     document.body.classList.add('locked-body');
+  }
+
+  async function verifyPinWithServer(candidatePin) {
+    try {
+      const url = `${SHEET_API_URL}?pin=${encodeURIComponent(candidatePin)}`;
+      const res = await fetch(url);
+      const json = await res.json();
+      if (json && json.ok) {
+        applySheetRecords(json.records || []);
+        return true;
+      }
+      if (json && json.error === 'INVALID_PIN') {
+        return false;
+      }
+      return false;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function applySheetRecords(records) {
+    const projMap = new Map();
+    records.forEach(r => {
+      if (r.recordType === 'project') {
+        const pData = r.data || {};
+        projMap.set(pData.id || r.projectId, {
+          id: pData.id || r.projectId,
+          name: pData.name || r.projectName || 'مشروع',
+          location: pData.location || '',
+          contractors: [],
+          transactions: []
+        });
+      }
+    });
+
+    records.forEach(r => {
+      const pid = r.projectId || (r.data && r.data.projectId);
+      if (!pid) return;
+      if (!projMap.has(pid)) {
+        projMap.set(pid, { id: pid, name: r.projectName || 'مشروع', location: '', contractors: [], transactions: [] });
+      }
+      const p = projMap.get(pid);
+      if (r.recordType === 'contractor' && r.data) {
+        p.contractors.push(r.data);
+      } else if (r.recordType === 'transaction' && r.data) {
+        p.transactions.push(r.data);
+      }
+    });
+
+    if (projMap.size > 0) {
+      const arr = Array.from(projMap.values());
+      const keepId = projMap.has(state.currentProjectId) ? state.currentProjectId : arr[0].id;
+      state.projects = arr;
+      state.currentProjectId = keepId;
+      saveLocal();
+      renderAll();
+    }
   }
 
   function uid(prefix = 'id') {
@@ -1116,7 +1168,7 @@
   }
 
   function saveLocal() {
-    localStorage.setItem(_cacheKey, JSON.stringify(state));
+    localStorage.setItem(CACHE_KEY, JSON.stringify(state));
   }
 
   function getProject() {
@@ -1136,13 +1188,14 @@
 
   async function pushRecord(recordType, project, dataObj) {
     saveLocal();
+    if (!verifiedPin) return lockApp();
     setSyncPill('جوجل شيت: جارٍ الحفظ...');
     try {
-      await fetch(_endpoint, {
+      const res = await fetch(SHEET_API_URL, {
         method: 'POST',
-        mode: 'no-cors',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
+          pin: verifiedPin,
           action: 'upsert',
           record: {
             id: dataObj.id,
@@ -1153,7 +1206,9 @@
           }
         })
       });
-      setSyncPill('جوجل شيت: محفوظ');
+      const json = await res.json();
+      if (json.ok) setSyncPill('جوجل شيت: محفوظ');
+      else setSyncPill('جوجل شيت: تحقق من الرمز');
     } catch (err) {
       setSyncPill('جوجل شيت: حفظ محلي');
     }
@@ -1161,60 +1216,25 @@
 
   async function deleteRecordOnSheet(id) {
     saveLocal();
+    if (!verifiedPin) return lockApp();
     try {
-      await fetch(_endpoint, {
+      await fetch(SHEET_API_URL, {
         method: 'POST',
-        mode: 'no-cors',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'delete', record: { id } })
+        body: JSON.stringify({ pin: verifiedPin, action: 'delete', record: { id } })
       });
       setSyncPill('جوجل شيت: محدّث');
     } catch (err) {}
   }
 
   async function syncFromSheet(notify = false) {
+    if (!verifiedPin) return;
     setSyncPill('جوجل شيت: جارٍ الجلب...');
     try {
-      const res = await fetch(_endpoint);
+      const res = await fetch(`${SHEET_API_URL}?pin=${encodeURIComponent(verifiedPin)}`);
       const json = await res.json();
-      if (!json.ok || !Array.isArray(json.records)) throw new Error('Invalid response');
-
-      const projMap = new Map();
-      json.records.forEach(r => {
-        if (r.recordType === 'project') {
-          const pData = r.data || {};
-          projMap.set(pData.id || r.projectId, {
-            id: pData.id || r.projectId,
-            name: pData.name || r.projectName || 'مشروع',
-            location: pData.location || '',
-            contractors: [],
-            transactions: []
-          });
-        }
-      });
-
-      json.records.forEach(r => {
-        const pid = r.projectId || (r.data && r.data.projectId);
-        if (!pid) return;
-        if (!projMap.has(pid)) {
-          projMap.set(pid, { id: pid, name: r.projectName || 'مشروع', location: '', contractors: [], transactions: [] });
-        }
-        const p = projMap.get(pid);
-        if (r.recordType === 'contractor' && r.data) {
-          p.contractors.push(r.data);
-        } else if (r.recordType === 'transaction' && r.data) {
-          p.transactions.push(r.data);
-        }
-      });
-
-      if (projMap.size > 0) {
-        const arr = Array.from(projMap.values());
-        const keepId = projMap.has(state.currentProjectId) ? state.currentProjectId : arr[0].id;
-        state.projects = arr;
-        state.currentProjectId = keepId;
-        saveLocal();
-        renderAll();
-      }
+      if (!json.ok) throw new Error(json.error || 'Failed');
+      applySheetRecords(json.records || []);
       setSyncPill('جوجل شيت: متصل');
       if (notify) showToast('تمت المزامنة مع Google Sheets');
     } catch (err) {
@@ -1302,7 +1322,6 @@
     }, { passive: true });
   }
 
-  // Project Modal Logic (No estimated budget)
   function openProjectModal(mode) {
     projectModalMode = mode;
     const p = getProject();
@@ -1429,7 +1448,6 @@
     showToast('تم حفظ الحركة في الشيت');
   }
 
-  // Edit Transaction Modal Logic
   function openEditTransaction(id) {
     const p = getProject();
     const tx = p.transactions.find(t => t.id === id);
@@ -1803,7 +1821,7 @@
   }
 
   function init() {
-    const saved = localStorage.getItem(_cacheKey);
+    const saved = localStorage.getItem(CACHE_KEY);
     if (saved) {
       try { state = { ...state, ...JSON.parse(saved) }; } catch(e) {}
     }
@@ -1826,7 +1844,6 @@
     setupGestures();
     window.addEventListener('resize', () => positionIndicator(document.querySelector('.tab-btn.active')));
     renderAll();
-    syncFromSheet(false);
   }
 
   init();
