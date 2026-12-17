@@ -522,10 +522,100 @@
     }
     body.review-mode .review-banner { display: flex; }
 
+    /* Print Report Sheet (Hidden on screen, structured for print) */
+    .print-sheet { display: none; }
+
     @media print {
-      .topbar, .tabs-wrap, .project-bar, .no-print, .btn, .filters, .toast, .ptr-indicator, .lock-screen { display: none !important; }
-      body { background: #fff; color: #000; }
-      .card, .kpi { box-shadow: none; border: 1px solid #ccc; }
+      .topbar, .tabs-wrap, .project-bar, .no-print, .btn, .filters, .toast, .ptr-indicator, .lock-screen, .swipe-stage {
+        display: none !important;
+      }
+      body {
+        background: #fff !important;
+        background-image: none !important;
+        color: #0f172a !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .container {
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .kpis {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 10px !important;
+        margin-bottom: 14px !important;
+      }
+      .kpis .kpi.con { display: none !important; }
+      .kpi {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        padding: 12px !important;
+        break-inside: avoid;
+      }
+      .print-sheet {
+        display: block !important;
+      }
+      .pr-header {
+        border: 1.5px solid #0f172a;
+        border-radius: 12px;
+        padding: 12px 16px;
+        margin-bottom: 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .pr-header h2 { margin: 0; font-size: 1.2rem; font-weight: 800; color: #0f172a; }
+      .pr-meta { font-size: 0.85rem; color: #334155; font-weight: 700; }
+      .pr-section {
+        margin-bottom: 18px;
+        break-inside: avoid;
+      }
+      .pr-section-title {
+        font-size: 1rem;
+        font-weight: 800;
+        color: #0f172a;
+        background: #f1f5f9;
+        border-right: 4px solid #1d4ed8;
+        padding: 7px 12px;
+        margin: 0 0 8px;
+      }
+      .pr-cat-block {
+        margin-bottom: 14px;
+        break-inside: avoid;
+      }
+      .pr-cat-heading {
+        font-size: 0.92rem;
+        font-weight: 800;
+        color: #b45309;
+        margin: 8px 0 4px;
+        display: flex;
+        justify-content: space-between;
+      }
+      .print-sheet table {
+        width: 100%;
+        min-width: 0 !important;
+        border-collapse: collapse;
+        font-size: 0.82rem;
+      }
+      .print-sheet th, .print-sheet td {
+        border: 1px solid #cbd5e1;
+        padding: 6px 8px;
+        text-align: right;
+        color: #0f172a;
+        background: #fff !important;
+      }
+      .print-sheet th {
+        background: #f8fafc !important;
+        font-weight: 800;
+      }
+      .pr-total-row td {
+        background: #f1f5f9 !important;
+        font-weight: 800;
+      }
     }
   </style>
 </head>
@@ -579,7 +669,7 @@
     <div class="top-actions">
       <button class="btn btn-glass btn-sm" onclick="syncFromSheet(true)">🔄 مزامنة</button>
       <button class="btn btn-glass btn-sm" onclick="toggleTheme()" id="themeBtn">🌙 ليلي</button>
-      <button class="btn btn-glass btn-sm" onclick="window.print()">🖨️ طباعة</button>
+      <button class="btn btn-glass btn-sm" onclick="printReport()">🖨️ طباعة</button>
       <button class="btn btn-glass btn-sm" onclick="lockApp()">🔒 قفل</button>
     </div>
   </div>
@@ -599,6 +689,7 @@
     </div>
   </section>
 
+  <!-- Summary KPIs (Top 3 shown in print) -->
   <section class="kpis">
     <div class="kpi inc">
       <div class="k-label">إجمالي التحصيل</div>
@@ -621,6 +712,9 @@
       <div class="k-sub" id="kpiContractorsCount">0 مقاول</div>
     </div>
   </section>
+
+  <!-- Dedicated Print Report Structure -->
+  <div class="print-sheet" id="printSheet"></div>
 
   <nav class="tabs-wrap" id="tabsWrap">
     <div class="tab-indicator" id="tabIndicator"></div>
@@ -747,7 +841,7 @@
           <h2>📋 كشف الحساب</h2>
           <div style="display:flex; gap:8px;">
             <button class="btn btn-outline btn-sm" onclick="exportCSV()">📥 CSV</button>
-            <button class="btn btn-primary btn-sm" onclick="window.print()">🖨️ طباعة</button>
+            <button class="btn btn-primary btn-sm" onclick="printReport()">🖨️ طباعة</button>
           </div>
         </div>
         <div class="filters">
@@ -1008,6 +1102,7 @@
 <script>
   const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbzI58CJTmlKwVKy9LaFJMAyAq5KGk6RvGLbz8wRjMoshPEA3RkmPV9-7a3qiN4I7cH82A/exec';
   const CACHE_KEY = 'amr_zidan_ledger_cache_v6';
+  const LEGACY_KEYS = ['amr_zidan_ledger_cache_v5', 'eng_ledger_cache_v4', 'eng_ledger_cache_v3'];
 
   const EXPENSE_CATS = ['دفعات مقاولين', 'مستخلصات', 'عهد ومهمات', 'مشتريات وخامات', 'مصروفات هندسية', 'تراخيص ورسوم', 'نقل وانتقالات', 'أخرى'];
   const INCOME_CATS = ['تحصيلات عملاء', 'دفعة مقدمة', 'مستخلص جاري', 'إيرادات أخرى'];
@@ -1672,6 +1767,171 @@
     showToast('تم حذف المقاول');
   }
 
+  function buildPrintReport() {
+    const p = getProject();
+    const inc = p.transactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+    const expList = p.transactions.filter(t => t.type === 'expense');
+    const exp = expList.reduce((s, t) => s + t.amount, 0);
+
+    // Group expenses by category
+    const byCat = {};
+    expList.forEach(t => {
+      const cat = t.category || 'أخرى';
+      if (!byCat[cat]) byCat[cat] = [];
+      byCat[cat].push(t);
+    });
+
+    const catEntries = Object.entries(byCat)
+      .map(([cat, items]) => {
+        const total = items.reduce((s, x) => s + x.amount, 0);
+        const pct = exp > 0 ? ((total / exp) * 100).toFixed(1) : '0.0';
+        return { cat, items: [...items].sort((a, b) => a.date.localeCompare(b.date)), total, pct };
+      })
+      .sort((a, b) => b.total - a.total);
+
+    // 1. Category breakdown table
+    const summaryRows = catEntries.length
+      ? catEntries.map(c => `
+          <tr>
+            <td><strong>${c.cat}</strong></td>
+            <td>${fmt(c.total)}</td>
+            <td>${c.pct}%</td>
+          </tr>
+        `).join('') + `
+          <tr class="pr-total-row">
+            <td>الإجمالي الكلي للمصروفات</td>
+            <td>${fmt(exp)}</td>
+            <td>${exp > 0 ? '100%' : '0%'}</td>
+          </tr>
+        `
+      : `<tr><td colspan="3" style="text-align:center;">لا توجد مصروفات مسجلة.</td></tr>`;
+
+    // 2. Detailed transactions per category
+    const categoryDetailsHtml = catEntries.length
+      ? catEntries.map(c => `
+          <div class="pr-cat-block">
+            <div class="pr-cat-heading">
+              <span>البند: ${c.cat}</span>
+              <span>إجمالي البند: ${fmt(c.total)} (${c.pct}%)</span>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:15%;">التاريخ</th>
+                  <th>البيان</th>
+                  <th style="width:15%;">المرجع</th>
+                  <th style="width:15%;">طريقة الدفع</th>
+                  <th style="width:16%;">المبلغ</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${c.items.map(item => `
+                  <tr>
+                    <td>${item.date}</td>
+                    <td>${item.note}</td>
+                    <td>${item.ref || '-'}</td>
+                    <td>${item.method || 'كاش'}</td>
+                    <td><strong>${fmt(item.amount)}</strong></td>
+                  </tr>
+                `).join('')}
+                <tr class="pr-total-row">
+                  <td colspan="4">إجمالي ${c.cat}</td>
+                  <td>${fmt(c.total)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        `).join('')
+      : `<p style="color:#64748b; font-size:0.88rem;">لا توجد مصروفات لتفصيلها حسب البنود.</p>`;
+
+    // 3. Full chronological ledger from start to finish
+    let run = 0;
+    const chronological = [...p.transactions]
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .map(t => {
+        run += (t.type === 'income' ? t.amount : -t.amount);
+        return { ...t, run };
+      });
+
+    const fullLedgerRows = chronological.length
+      ? chronological.map(t => `
+          <tr>
+            <td>${t.date}</td>
+            <td>${t.note}${t.ref ? ` <span style="color:#64748b;">(${t.ref})</span>` : ''}</td>
+            <td>${t.category}</td>
+            <td>${t.method || 'كاش'}</td>
+            <td>${t.type === 'income' ? fmt(t.amount) : '-'}</td>
+            <td>${t.type === 'expense' ? fmt(t.amount) : '-'}</td>
+            <td><strong>${fmt(t.run)}</strong></td>
+          </tr>
+        `).join('') + `
+          <tr class="pr-total-row">
+            <td colspan="4">الإجمالي / الرصيد الختامي</td>
+            <td>${fmt(inc)}</td>
+            <td>${fmt(exp)}</td>
+            <td>${fmt(inc - exp)}</td>
+          </tr>
+        `
+      : `<tr><td colspan="7" style="text-align:center;">لا توجد حركات مسجلة.</td></tr>`;
+
+    const printDate = new Date().toLocaleDateString('ar-EG');
+
+    document.getElementById('printSheet').innerHTML = `
+      <div class="pr-header">
+        <div>
+          <h2>م. عمرو زيدان — تقرير حسابات المشروع</h2>
+          <div class="pr-meta">
+            المشروع: <strong>${p.name}</strong>
+            ${p.location ? ` • الموقع: <strong>${p.location}</strong>` : ''}
+          </div>
+        </div>
+        <div class="pr-meta">تاريخ الطباعة: ${printDate}</div>
+      </div>
+
+      <div class="pr-section">
+        <h3 class="pr-section-title">أولاً: تفصيل البنود والنسب من إجمالي المصروفات</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>البند / التصنيف</th>
+              <th style="width:22%;">الإجمالي</th>
+              <th style="width:18%;">النسبة من المصروفات</th>
+            </tr>
+          </thead>
+          <tbody>${summaryRows}</tbody>
+        </table>
+      </div>
+
+      <div class="pr-section">
+        <h3 class="pr-section-title">ثانياً: كشف تفصيلي بحركات كل بند</h3>
+        ${categoryDetailsHtml}
+      </div>
+
+      <div class="pr-section">
+        <h3 class="pr-section-title">ثالثاً: كشف الحساب الكامل</h3>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:13%;">التاريخ</th>
+              <th>البيان</th>
+              <th style="width:15%;">التصنيف</th>
+              <th style="width:13%;">طريقة الدفع</th>
+              <th style="width:12%;">تحصيل</th>
+              <th style="width:12%;">مصروف</th>
+              <th style="width:13%;">الرصيد</th>
+            </tr>
+          </thead>
+          <tbody>${fullLedgerRows}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function printReport() {
+    buildPrintReport();
+    window.print();
+  }
+
   function renderAll() {
     const p = getProject();
     renderProjectSelect();
@@ -1704,6 +1964,7 @@
     renderContractors();
     renderLedger();
     renderAnalytics();
+    buildPrintReport();
     positionIndicator(document.querySelector('.tab-btn.active'));
   }
 
@@ -1820,7 +2081,24 @@
     a.click();
   }
 
+  function loadLegacyCacheIfNeeded() {
+    if (localStorage.getItem(CACHE_KEY)) return;
+    for (const k of LEGACY_KEYS) {
+      const raw = localStorage.getItem(k);
+      if (!raw) continue;
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.projects) && parsed.projects.length) {
+          state = { ...state, ...parsed };
+          saveLocal();
+          return;
+        }
+      } catch (e) {}
+    }
+  }
+
   function init() {
+    loadLegacyCacheIfNeeded();
     const saved = localStorage.getItem(CACHE_KEY);
     if (saved) {
       try { state = { ...state, ...JSON.parse(saved) }; } catch(e) {}
