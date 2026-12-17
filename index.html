@@ -11,7 +11,7 @@
   <style>
     :root {
       --bg: #eef2f6;
-      --grid-line: rgba(15, 23, 42, 0.04);
+      --grid-line: rgba(15, 23, 42, 0.045);
       --surface: #ffffff;
       --surface-2: #f8fafc;
       --text: #0f172a;
@@ -179,6 +179,15 @@
     }
     .project-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex: 1; }
     .project-left label { font-weight: 800; color: var(--muted); font-size: 0.9rem; }
+    .project-meta-tag {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
 
     select, input, textarea {
       background: var(--surface-2);
@@ -329,7 +338,7 @@
     .c-name { margin: 0; font-size: 1.1rem; font-weight: 800; }
     .c-tag { background: var(--copper-bg); color: var(--copper); padding: 3px 10px; border-radius: 99px; font-size: 0.78rem; font-weight: 800; }
     .c-meta { display: flex; justify-content: space-between; font-size: 0.88rem; border-top: 1px dashed var(--border); padding-top: 10px; }
-    .prog { height: 7px; background: var(--border); border-radius: 99px; overflow: hidden; }
+    .prog { height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; }
     .prog > div { height: 100%; background: var(--copper); transition: width 0.4s var(--spring); }
 
     .table-wrap { overflow-x: auto; }
@@ -429,10 +438,12 @@
     <div class="project-left">
       <label for="projectSelect">المشروع:</label>
       <select id="projectSelect" onchange="switchProject(this.value)"></select>
+      <span class="project-meta-tag" id="projectLocationBadge" style="display:none;"></span>
+      <span class="project-meta-tag" id="projectBudgetBadge" style="display:none;"></span>
     </div>
     <div class="edit-only" style="display:flex; gap:8px; flex-wrap:wrap;">
-      <button class="btn btn-primary btn-sm" onclick="createProject()">➕ مشروع جديد</button>
-      <button class="btn btn-outline btn-sm" onclick="renameProject()">✏️ تعديل الاسم</button>
+      <button class="btn btn-primary btn-sm" onclick="openProjectModal('create')">➕ مشروع جديد</button>
+      <button class="btn btn-outline btn-sm" onclick="openProjectModal('rename')">✏️ تعديل المشروع</button>
       <button class="btn btn-danger btn-sm" onclick="deleteProject()">🗑️ حذف</button>
     </div>
   </section>
@@ -446,7 +457,7 @@
     <div class="kpi exp">
       <div class="k-label">إجمالي المصروفات</div>
       <div class="k-val" id="kpiExpense">0</div>
-      <div class="k-sub">شامل دفعات المقاولين</div>
+      <div class="k-sub">شامل دفعات المقاولين والمستخلصات</div>
     </div>
     <div class="kpi bal">
       <div class="k-label">صافي الرصيد</div>
@@ -479,6 +490,13 @@
             <button class="btn btn-copper btn-sm" onclick="openTabByName('contractors')">👷 المقاولين</button>
             <button class="btn btn-outline btn-sm" onclick="exportCSV()">📥 تصدير CSV</button>
           </div>
+        </div>
+        <div id="budgetProgressBox" style="display:none; margin-bottom:16px; background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:14px;">
+          <div style="display:flex; justify-content:space-between; font-size:0.86rem; font-weight:800; margin-bottom:6px;">
+            <span id="budgetProgressText">استهلاك الميزانية التقديرية</span>
+            <span id="budgetProgressPct">0%</span>
+          </div>
+          <div class="prog"><div id="budgetProgressBar" style="width:0%"></div></div>
         </div>
         <p style="color:var(--muted); margin-top:0; font-size:0.9rem;">
           اسحب يمين أو شمال على الشاشة للتنقل بين الأقسام، أو اسحب لأسفل لتحديث البيانات من الشيت.
@@ -545,7 +563,7 @@
               </div>
             </div>
             <div class="field">
-              <label>التصنيف</label>
+              <label>التصنيف / البند</label>
               <select id="txCategory" onchange="onCategoryChange()"></select>
             </div>
             <div class="field" id="txContractorWrap" style="display:none;">
@@ -563,8 +581,8 @@
               </select>
             </div>
             <div class="field">
-              <label>رقم السند / الإيصال (اختياري)</label>
-              <input type="text" id="txRef" placeholder="مثال: 204" />
+              <label>رقم المستخلص / السند (اختياري)</label>
+              <input type="text" id="txRef" placeholder="مثال: مستخلص 1 أو 204" />
             </div>
             <div class="field full">
               <label>البيان</label>
@@ -589,7 +607,7 @@
           </div>
         </div>
         <div class="filters">
-          <input type="text" id="filterSearch" placeholder="بحث في البيان أو السند..." oninput="renderLedger()" />
+          <input type="text" id="filterSearch" placeholder="بحث في البيان أو المستخلص/السند..." oninput="renderLedger()" />
           <select id="filterType" onchange="renderLedger()">
             <option value="all">كل الأنواع</option>
             <option value="income">تحصيل</option>
@@ -654,6 +672,35 @@
   </div>
 </main>
 
+<!-- Project Modal (Create / Edit) -->
+<div class="modal-bg" id="projectModal">
+  <div class="modal" style="max-width:480px;">
+    <div class="card-head">
+      <h2 id="projectModalTitle">🏗️ مشروع جديد</h2>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('projectModal')">✖</button>
+    </div>
+    <form onsubmit="submitProjectForm(event)">
+      <div class="field" style="margin-bottom:12px;">
+        <label>اسم المشروع</label>
+        <input type="text" id="pmName" placeholder="مثال: فيلا المنصورة الجديدة" required />
+      </div>
+      <div class="field" style="margin-bottom:12px;">
+        <label>الموقع / القطاع (اختياري)</label>
+        <input type="text" id="pmLocation" placeholder="مثال: دمياط الجديدة - الحي الثالث" />
+      </div>
+      <div class="field" style="margin-bottom:16px;">
+        <label>الميزانية التقديرية للمشروع (اختياري - جنيه)</label>
+        <input type="number" id="pmBudget" min="0" step="any" placeholder="0" />
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('projectModal')">إلغاء</button>
+        <button type="submit" class="btn btn-primary" id="projectModalSubmit">💾 حفظ المشروع</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Add Contractor Modal -->
 <div class="modal-bg" id="addContractorModal">
   <div class="modal" style="max-width:480px;">
     <div class="card-head">
@@ -685,6 +732,7 @@
   </div>
 </div>
 
+<!-- Contractor Profile Modal -->
 <div class="modal-bg" id="contractorModal">
   <div class="modal">
     <div class="card-head">
@@ -733,7 +781,7 @@
           <option value="تحويل بنكي">تحويل بنكي</option>
           <option value="شيك">شيك</option>
         </select>
-        <input type="text" id="cpRef" placeholder="رقم الإيصال (اختياري)" />
+        <input type="text" id="cpRef" placeholder="رقم المستخلص / الإيصال" />
         <input type="text" id="cpNote" class="full" placeholder="البيان (مثال: دفعة تحت الحساب)" required />
       </div>
       <button type="submit" class="btn btn-success btn-sm" style="margin-top:10px;">✅ حفظ الدفعة</button>
@@ -759,12 +807,13 @@
 
 <script>
   const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzI58CJTmlKwVKy9LaFJMAyAq5KGk6RvGLbz8wRjMoshPEA3RkmPV9-7a3qiN4I7cH82A/exec';
-  const LOCAL_KEY = 'eng_ledger_state_v3';
+  const LOCAL_KEY = 'eng_ledger_state_v4';
 
-  const EXPENSE_CATS = ['دفعات مقاولين', 'أعمال ميدانية', 'مشتريات وخامات', 'مصروفات هندسية', 'تراخيص ورسوم', 'نقل وانتقالات', 'أخرى'];
-  const INCOME_CATS = ['تحصيلات عملاء', 'دفعة مقدمة', 'مستخلص', 'إيرادات أخرى'];
+  const EXPENSE_CATS = ['دفعات مقاولين', 'مستخلصات', 'عهد ومهمات', 'مشتريات وخامات', 'مصروفات هندسية', 'تراخيص ورسوم', 'نقل وانتقالات', 'أخرى'];
+  const INCOME_CATS = ['تحصيلات عملاء', 'دفعة مقدمة', 'مستخلص جاري', 'إيرادات أخرى'];
 
   let state = { currentProjectId: null, projects: [], dark: false, reviewMode: false };
+  let projectModalMode = 'create';
   let activeContractorId = null;
   let chartExp = null, chartCmp = null;
 
@@ -856,6 +905,8 @@
           projMap.set(pData.id || r.projectId, {
             id: pData.id || r.projectId,
             name: pData.name || r.projectName || 'مشروع',
+            location: pData.location || '',
+            budget: parseFloat(pData.budget) || 0,
             contractors: [],
             transactions: []
           });
@@ -866,7 +917,7 @@
         const pid = r.projectId || (r.data && r.data.projectId);
         if (!pid) return;
         if (!projMap.has(pid)) {
-          projMap.set(pid, { id: pid, name: r.projectName || 'مشروع', contractors: [], transactions: [] });
+          projMap.set(pid, { id: pid, name: r.projectName || 'مشروع', location: '', budget: 0, contractors: [], transactions: [] });
         }
         const p = projMap.get(pid);
         if (r.recordType === 'contractor' && r.data) {
@@ -971,34 +1022,79 @@
     }, { passive: true });
   }
 
+  // Project Modal Logic (replaces ugly browser prompt)
+  function openProjectModal(mode) {
+    projectModalMode = mode;
+    const p = getProject();
+    if (mode === 'create') {
+      document.getElementById('projectModalTitle').textContent = '🏗️ مشروع جديد';
+      document.getElementById('projectModalSubmit').textContent = '💾 إنشاء المشروع';
+      document.getElementById('pmName').value = '';
+      document.getElementById('pmLocation').value = '';
+      document.getElementById('pmBudget').value = '';
+    } else {
+      document.getElementById('projectModalTitle').textContent = '✏️ تعديل بيانات المشروع';
+      document.getElementById('projectModalSubmit').textContent = '💾 حفظ التعديلات';
+      document.getElementById('pmName').value = p.name || '';
+      document.getElementById('pmLocation').value = p.location || '';
+      document.getElementById('pmBudget').value = p.budget || '';
+    }
+    openModal('projectModal');
+  }
+
+  async function submitProjectForm(e) {
+    e.preventDefault();
+    const name = document.getElementById('pmName').value.trim();
+    const location = document.getElementById('pmLocation').value.trim();
+    const budget = parseFloat(document.getElementById('pmBudget').value) || 0;
+    if (!name) return;
+
+    if (projectModalMode === 'create') {
+      const proj = { id: uid('proj'), name, location, budget, contractors: [], transactions: [] };
+      state.projects.push(proj);
+      state.currentProjectId = proj.id;
+      closeModal('projectModal');
+      renderAll();
+      await pushRecord('project', proj, { id: proj.id, name: proj.name, location: proj.location, budget: proj.budget });
+      showToast('تم إنشاء المشروع بنجاح');
+    } else {
+      const p = getProject();
+      p.name = name;
+      p.location = location;
+      p.budget = budget;
+      closeModal('projectModal');
+      renderAll();
+      await pushRecord('project', p, { id: p.id, name: p.name, location: p.location, budget: p.budget });
+      showToast('تم تحديث بيانات المشروع');
+    }
+  }
+
   function renderProjectSelect() {
     const sel = document.getElementById('projectSelect');
     sel.innerHTML = state.projects.map(p => `<option value="${p.id}" ${p.id === state.currentProjectId ? 'selected' : ''}>${p.name}</option>`).join('');
+    const cur = getProject();
+    const locEl = document.getElementById('projectLocationBadge');
+    const budEl = document.getElementById('projectBudgetBadge');
+    if (cur && cur.location) {
+      locEl.textContent = '📍 ' + cur.location;
+      locEl.style.display = 'inline-block';
+    } else {
+      locEl.style.display = 'none';
+    }
+    if (cur && cur.budget > 0) {
+      budEl.textContent = '🎯 ميزانية: ' + fmt(cur.budget);
+      budEl.style.display = 'inline-block';
+    } else {
+      budEl.style.display = 'none';
+    }
   }
+
   function switchProject(id) {
     state.currentProjectId = id;
     saveLocal();
     renderAll();
   }
-  async function createProject() {
-    const name = prompt('اسم المشروع الجديد:');
-    if (!name || !name.trim()) return;
-    const proj = { id: uid('proj'), name: name.trim(), contractors: [], transactions: [] };
-    state.projects.push(proj);
-    state.currentProjectId = proj.id;
-    renderAll();
-    await pushRecord('project', proj, { id: proj.id, name: proj.name });
-    showToast('تم إنشاء المشروع');
-  }
-  async function renameProject() {
-    const p = getProject();
-    const name = prompt('الاسم الجديد للمشروع:', p.name);
-    if (!name || !name.trim()) return;
-    p.name = name.trim();
-    renderProjectSelect();
-    await pushRecord('project', p, { id: p.id, name: p.name });
-    showToast('تم تعديل الاسم');
-  }
+
   async function deleteProject() {
     if (state.projects.length <= 1) return showToast('يجب وجود مشروع واحد على الأقل');
     if (!confirm('حذف المشروع نهائياً؟')) return;
@@ -1220,6 +1316,17 @@
     document.getElementById('kpiContractors').textContent = fmt(conPaid);
     document.getElementById('kpiContractorsCount').textContent = `${(p.contractors || []).length} مقاول`;
 
+    const budBox = document.getElementById('budgetProgressBox');
+    if (p && p.budget > 0) {
+      const pct = Math.min(100, Math.round((exp / p.budget) * 100));
+      budBox.style.display = 'block';
+      document.getElementById('budgetProgressText').textContent = `المنصرف ${fmt(exp)} من ميزانية ${fmt(p.budget)}`;
+      document.getElementById('budgetProgressPct').textContent = `${pct}%`;
+      document.getElementById('budgetProgressBar').style.width = `${pct}%`;
+    } else {
+      budBox.style.display = 'none';
+    }
+
     const recent = [...p.transactions].sort((a,b) => b.date.localeCompare(a.date)).slice(0, 6);
     document.getElementById('recentTxBody').innerHTML = recent.length
       ? recent.map(t => `
@@ -1265,7 +1372,7 @@
       ? rows.map(t => `
           <tr>
             <td>${t.date}</td>
-            <td><strong>${t.note}</strong>${t.ref ? `<div style="font-size:0.75rem;color:var(--muted);">سند: ${t.ref}</div>` : ''}</td>
+            <td><strong>${t.note}</strong>${t.ref ? `<div style="font-size:0.75rem;color:var(--muted);">مرجع: ${t.ref}</div>` : ''}</td>
             <td>${t.category}</td>
             <td><span class="badge b-pay">${t.method || 'كاش'}</span></td>
             <td style="color:var(--emerald);font-weight:700;">${t.type === 'income' ? fmt(t.amount) : '-'}</td>
@@ -1337,7 +1444,7 @@
 
   function exportCSV() {
     const p = getProject();
-    let csv = '\uFEFFالتاريخ,النوع,التصنيف,طريقة الدفع,رقم السند,البيان,المبلغ\n';
+    let csv = '\uFEFFالتاريخ,النوع,التصنيف,طريقة الدفع,المرجع,البيان,المبلغ\n';
     p.transactions.forEach(t => {
       csv += `${t.date},${t.type === 'income' ? 'تحصيل' : 'مصروف'},${t.category},${t.method || 'كاش'},${t.ref || ''},"${t.note}",${t.amount}\n`;
     });
@@ -1355,7 +1462,7 @@
     }
     if (!state.projects || !state.projects.length) {
       const id = uid('proj');
-      state.projects = [{ id, name: 'مشروع جديد', contractors: [], transactions: [] }];
+      state.projects = [{ id, name: 'مشروع جديد', location: '', budget: 0, contractors: [], transactions: [] }];
       state.currentProjectId = id;
       saveLocal();
     }
