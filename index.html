@@ -522,7 +522,6 @@
     }
     body.review-mode .review-banner { display: flex; }
 
-    /* Print Report Sheet (Hidden on screen, structured for print) */
     .print-sheet { display: none; }
 
     @media print {
@@ -624,7 +623,7 @@
 <!-- PIN Lock Screen -->
 <div class="lock-screen" id="lockScreen" aria-modal="true" role="dialog">
   <div class="lock-card" id="lockCard">
-    <div class="lock-badge">دخول آمن</div>
+    <div class="lock-badge">دخول آمن • صالح لمدة ساعة</div>
     <h2 class="lock-title">م. عمرو زيدان</h2>
     <p class="lock-sub">أدخل رمز المرور للوصول إلى الحسابات</p>
 
@@ -689,7 +688,6 @@
     </div>
   </section>
 
-  <!-- Summary KPIs (Top 3 shown in print) -->
   <section class="kpis">
     <div class="kpi inc">
       <div class="k-label">إجمالي التحصيل</div>
@@ -713,7 +711,6 @@
     </div>
   </section>
 
-  <!-- Dedicated Print Report Structure -->
   <div class="print-sheet" id="printSheet"></div>
 
   <nav class="tabs-wrap" id="tabsWrap">
@@ -980,11 +977,11 @@
     <form onsubmit="submitProjectForm(event)">
       <div class="field" style="margin-bottom:12px;">
         <label>اسم المشروع</label>
-        <input type="text" id="pmName" placeholder="مثال: فيلا المنصورة الجديدة" required />
+        <input type="text" id="pmName" placeholder="مثال: مشروع جديد" required />
       </div>
       <div class="field" style="margin-bottom:16px;">
         <label>الموقع / القطاع (اختياري)</label>
-        <input type="text" id="pmLocation" placeholder="مثال: دمياط الجديدة - الحي الثالث" />
+        <input type="text" id="pmLocation" placeholder="مثال: دمياط الجديدة" />
       </div>
       <div style="display:flex; gap:8px; justify-content:flex-end;">
         <button type="button" class="btn btn-outline" onclick="closeModal('projectModal')">إلغاء</button>
@@ -1101,9 +1098,10 @@
 
 <script>
   const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbzI58CJTmlKwVKy9LaFJMAyAq5KGk6RvGLbz8wRjMoshPEA3RkmPV9-7a3qiN4I7cH82A/exec';
-  const CACHE_KEY = 'amr_zidan_ledger_cache_v6';
-  const LEGACY_KEYS = ['amr_zidan_ledger_cache_v5', 'eng_ledger_cache_v4', 'eng_ledger_cache_v3'];
-  const HOURLY_CHECK_MS = 60 * 60 * 1000; // كل ساعة مرة (3,600,000 مللي ثانية)
+  const CACHE_KEY = 'amr_zidan_live_v1';
+  const SESSION_KEY = 'amr_zidan_pin_session_v1';
+  const SESSION_DURATION_MS = 60 * 60 * 1000; // ساعة واحدة
+  const HOURLY_SYNC_MS = 60 * 60 * 1000;    // فحص كل ساعة
 
   const EXPENSE_CATS = ['دفعات مقاولين', 'مستخلصات', 'عهد ومهمات', 'مشتريات وخامات', 'مصروفات هندسية', 'تراخيص ورسوم', 'نقل وانتقالات', 'أخرى'];
   const INCOME_CATS = ['تحصيلات عملاء', 'دفعة مقدمة', 'مستخلص جاري', 'إيرادات أخرى'];
@@ -1114,7 +1112,33 @@
   let projectModalMode = 'create';
   let activeContractorId = null;
   let chartExp = null, chartCmp = null;
-  let hourlyCheckTimer = null;
+  let hourlyTimer = null;
+
+  function savePinSession(pinValue) {
+    localStorage.setItem(SESSION_KEY, JSON.stringify({
+      pin: pinValue,
+      expiresAt: Date.now() + SESSION_DURATION_MS
+    }));
+  }
+
+  function getValidPinSession() {
+    try {
+      const raw = localStorage.getItem(SESSION_KEY);
+      if (!raw) return '';
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.pin && Number(parsed.expiresAt) > Date.now()) {
+        return String(parsed.pin);
+      }
+      localStorage.removeItem(SESSION_KEY);
+      return '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function clearPinSession() {
+    localStorage.removeItem(SESSION_KEY);
+  }
 
   function renderPinDots(mode = '') {
     const dots = document.querySelectorAll('#pinDots .pin-dot');
@@ -1139,6 +1163,21 @@
     }, 320);
   }
 
+  function unlockWithPin(pinValue, isAutoSession = false) {
+    verifiedPin = pinValue;
+    if (!isAutoSession) savePinSession(pinValue);
+    renderPinDots('success');
+    document.getElementById('pinError').style.color = '#34d399';
+    document.getElementById('pinError').textContent = 'تم الدخول';
+    setTimeout(() => {
+      document.getElementById('lockScreen').classList.add('unlocked');
+      document.body.classList.remove('locked-body');
+      positionIndicator(document.querySelector('.tab-btn.active'));
+      syncFromSheet(false);
+      startHourlySync();
+    }, isAutoSession ? 50 : 220);
+  }
+
   async function pressPin(digit) {
     if (pinDigits.length >= 4) return;
     document.getElementById('pinError').textContent = '';
@@ -1152,17 +1191,7 @@
 
       const ok = await verifyPinWithServer(candidatePin);
       if (ok) {
-        verifiedPin = candidatePin;
-        renderPinDots('success');
-        document.getElementById('pinError').style.color = '#34d399';
-        document.getElementById('pinError').textContent = 'تم الدخول';
-        setTimeout(() => {
-          document.getElementById('lockScreen').classList.add('unlocked');
-          document.body.classList.remove('locked-body');
-          positionIndicator(document.querySelector('.tab-btn.active'));
-          syncFromSheet(false);
-          startHourlyCheck();
-        }, 250);
+        unlockWithPin(candidatePin, false);
       } else {
         shakePin('رمز الدخول غير صحيح');
       }
@@ -1183,7 +1212,8 @@
   }
 
   function lockApp() {
-    stopHourlyCheck();
+    stopHourlySync();
+    clearPinSession();
     verifiedPin = '';
     pinDigits = '';
     renderPinDots();
@@ -1192,18 +1222,23 @@
     document.body.classList.add('locked-body');
   }
 
-  function startHourlyCheck() {
-    stopHourlyCheck();
-    hourlyCheckTimer = setInterval(() => {
-      if (!verifiedPin || document.body.classList.contains('locked-body')) return;
+  function startHourlySync() {
+    stopHourlySync();
+    hourlyTimer = setInterval(() => {
+      const validPin = getValidPinSession();
+      if (!validPin) {
+        lockApp();
+        return;
+      }
+      verifiedPin = validPin;
       syncFromSheet(false);
-    }, HOURLY_CHECK_MS);
+    }, HOURLY_SYNC_MS);
   }
 
-  function stopHourlyCheck() {
-    if (hourlyCheckTimer) {
-      clearInterval(hourlyCheckTimer);
-      hourlyCheckTimer = null;
+  function stopHourlySync() {
+    if (hourlyTimer) {
+      clearInterval(hourlyTimer);
+      hourlyTimer = null;
     }
   }
 
@@ -1216,9 +1251,6 @@
         applySheetRecords(json.records || []);
         return true;
       }
-      if (json && json.error === 'INVALID_PIN') {
-        return false;
-      }
       return false;
     } catch (err) {
       return false;
@@ -1227,11 +1259,14 @@
 
   function applySheetRecords(records) {
     const projMap = new Map();
+
     records.forEach(r => {
       if (r.recordType === 'project') {
         const pData = r.data || {};
-        projMap.set(pData.id || r.projectId, {
-          id: pData.id || r.projectId,
+        const pid = pData.id || r.projectId;
+        if (!pid) return;
+        projMap.set(pid, {
+          id: pid,
           name: pData.name || r.projectName || 'مشروع',
           location: pData.location || '',
           contractors: [],
@@ -1244,7 +1279,13 @@
       const pid = r.projectId || (r.data && r.data.projectId);
       if (!pid) return;
       if (!projMap.has(pid)) {
-        projMap.set(pid, { id: pid, name: r.projectName || 'مشروع', location: '', contractors: [], transactions: [] });
+        projMap.set(pid, {
+          id: pid,
+          name: r.projectName || 'مشروع',
+          location: '',
+          contractors: [],
+          transactions: []
+        });
       }
       const p = projMap.get(pid);
       if (r.recordType === 'contractor' && r.data) {
@@ -1259,9 +1300,14 @@
       const keepId = projMap.has(state.currentProjectId) ? state.currentProjectId : arr[0].id;
       state.projects = arr;
       state.currentProjectId = keepId;
-      saveLocal();
-      renderAll();
+    } else {
+      const id = uid('proj');
+      state.projects = [{ id, name: 'مشروع جديد', location: '', contractors: [], transactions: [] }];
+      state.currentProjectId = id;
     }
+
+    saveLocal();
+    renderAll();
   }
 
   function uid(prefix = 'id') {
@@ -1302,14 +1348,15 @@
 
   async function pushRecord(recordType, project, dataObj) {
     saveLocal();
-    if (!verifiedPin) return lockApp();
+    const activePin = verifiedPin || getValidPinSession();
+    if (!activePin) return lockApp();
     setSyncPill('جوجل شيت: جارٍ الحفظ...');
     try {
       const res = await fetch(SHEET_API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
-          pin: verifiedPin,
+          pin: activePin,
           action: 'upsert',
           record: {
             id: dataObj.id,
@@ -1324,37 +1371,39 @@
       if (json.ok) setSyncPill('جوجل شيت: محفوظ');
       else setSyncPill('جوجل شيت: تحقق من الرمز');
     } catch (err) {
-      setSyncPill('جوجل شيت: حفظ محلي');
+      setSyncPill('جوجل شيت: تعذر الإرسال');
     }
   }
 
   async function deleteRecordOnSheet(id) {
     saveLocal();
-    if (!verifiedPin) return lockApp();
+    const activePin = verifiedPin || getValidPinSession();
+    if (!activePin) return lockApp();
     try {
       await fetch(SHEET_API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ pin: verifiedPin, action: 'delete', record: { id } })
+        body: JSON.stringify({ pin: activePin, action: 'delete', record: { id } })
       });
       setSyncPill('جوجل شيت: محدّث');
     } catch (err) {}
   }
 
   async function syncFromSheet(notify = false) {
-    if (!verifiedPin) return;
-    setSyncPill('جوجل شيت: جارٍ الفحص...');
+    const activePin = verifiedPin || getValidPinSession();
+    if (!activePin) return lockApp();
+    setSyncPill('جوجل شيت: جارٍ المزامنة...');
     try {
-      const res = await fetch(`${SHEET_API_URL}?pin=${encodeURIComponent(verifiedPin)}`);
+      const res = await fetch(`${SHEET_API_URL}?pin=${encodeURIComponent(activePin)}`);
       const json = await res.json();
       if (!json.ok) throw new Error(json.error || 'Failed');
       applySheetRecords(json.records || []);
       const timeNow = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
-      setSyncPill(`جوجل شيت: متصل • آخر فحص ${timeNow}`);
+      setSyncPill(`جوجل شيت: متصل • ${timeNow}`);
       if (notify) showToast('تمت المزامنة مع Google Sheets');
     } catch (err) {
-      setSyncPill('جوجل شيت: وضع محلي');
-      if (notify) showToast('تعذر الجلب الآن، المعروض أحدث حفظ محلي');
+      setSyncPill('جوجل شيت: غير متصل');
+      if (notify) showToast('تعذر الاتصال بـ Google Sheets');
     }
   }
 
@@ -2097,24 +2146,7 @@
     a.click();
   }
 
-  function loadLegacyCacheIfNeeded() {
-    if (localStorage.getItem(CACHE_KEY)) return;
-    for (const k of LEGACY_KEYS) {
-      const raw = localStorage.getItem(k);
-      if (!raw) continue;
-      try {
-        const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.projects) && parsed.projects.length) {
-          state = { ...state, ...parsed };
-          saveLocal();
-          return;
-        }
-      } catch (e) {}
-    }
-  }
-
   function init() {
-    loadLegacyCacheIfNeeded();
     const saved = localStorage.getItem(CACHE_KEY);
     if (saved) {
       try { state = { ...state, ...JSON.parse(saved) }; } catch(e) {}
@@ -2138,6 +2170,11 @@
     setupGestures();
     window.addEventListener('resize', () => positionIndicator(document.querySelector('.tab-btn.active')));
     renderAll();
+
+    const validSessionPin = getValidPinSession();
+    if (validSessionPin) {
+      unlockWithPin(validSessionPin, true);
+    }
   }
 
   init();
