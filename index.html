@@ -524,96 +524,212 @@
 
     .print-sheet { display: none; }
 
+    /* تنسيق صفحة الطباعة: كحلي + أزرق + أبيض وخط Cairo واضح */
     @media print {
-      .topbar, .tabs-wrap, .project-bar, .no-print, .btn, .filters, .toast, .ptr-indicator, .lock-screen, .swipe-stage {
+      @page {
+        size: A4 portrait;
+        margin: 11mm 10mm;
+      }
+
+      .topbar, .tabs-wrap, .project-bar, .no-print, .btn, .filters, .toast, .ptr-indicator, .lock-screen, .swipe-stage, .kpis {
         display: none !important;
       }
+
       body {
-        background: #fff !important;
+        background: #ffffff !important;
         background-image: none !important;
-        color: #0f172a !important;
+        color: #0b192c !important;
+        font-family: 'Cairo', sans-serif !important;
         padding: 0 !important;
         margin: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
+
       .container {
         max-width: 100% !important;
         margin: 0 !important;
         padding: 0 !important;
       }
-      .kpis {
-        display: grid !important;
-        grid-template-columns: repeat(3, 1fr) !important;
-        gap: 10px !important;
-        margin-bottom: 14px !important;
-      }
-      .kpis .kpi.con { display: none !important; }
-      .kpi {
-        box-shadow: none !important;
-        border: 1px solid #cbd5e1 !important;
-        padding: 12px !important;
-        break-inside: avoid;
-      }
+
       .print-sheet {
         display: block !important;
+        width: 100%;
       }
-      .pr-header {
-        border: 1.5px solid #0f172a;
+
+      /* ترويسة التقرير الكحلي/الأزرق */
+      .pr-banner {
+        background: linear-gradient(135deg, #0b1d3a 0%, #163a70 65%, #1d4ed8 100%) !important;
+        color: #ffffff !important;
         border-radius: 12px;
-        padding: 12px 16px;
-        margin-bottom: 14px;
+        padding: 14px 18px;
+        margin-bottom: 12px;
         display: flex;
         justify-content: space-between;
         align-items: center;
+        gap: 12px;
         flex-wrap: wrap;
-        gap: 10px;
+        border: 1px solid #0b1d3a;
       }
-      .pr-header h2 { margin: 0; font-size: 1.2rem; font-weight: 800; color: #0f172a; }
-      .pr-meta { font-size: 0.85rem; color: #334155; font-weight: 700; }
-      .pr-section {
-        margin-bottom: 18px;
+      .pr-banner h2 {
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: #ffffff !important;
+      }
+      .pr-banner .pr-sub {
+        margin-top: 3px;
+        font-size: 0.86rem;
+        color: #dbeafe !important;
+        font-weight: 600;
+      }
+      .pr-date-box {
+        background: rgba(255, 255, 255, 0.14) !important;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        border-radius: 9px;
+        padding: 6px 12px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: #ffffff !important;
+      }
+
+      /* كروت الملخص الثلاثة (إجمالي التحصيل / إجمالي المصروفات / صافي الرصيد) */
+      .pr-summary-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .pr-stat-card {
+        border: 1.5px solid #1e3a8a;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #ffffff !important;
         break-inside: avoid;
       }
-      .pr-section-title {
-        font-size: 1rem;
+      .pr-stat-head {
+        background: #0f294a !important;
+        color: #ffffff !important;
+        padding: 6px 10px;
+        font-size: 0.82rem;
         font-weight: 800;
-        color: #0f172a;
-        background: #f1f5f9;
-        border-right: 4px solid #1d4ed8;
-        padding: 7px 12px;
-        margin: 0 0 8px;
+        text-align: center;
       }
-      .pr-cat-block {
+      .pr-stat-val {
+        padding: 10px 8px;
+        font-size: 1.15rem;
+        font-weight: 800;
+        text-align: center;
+        color: #0f294a !important;
+        background: #f8fbff !important;
+      }
+      .pr-stat-val.pos { color: #0f3d7a !important; }
+      .pr-stat-val.neg { color: #1e3a8a !important; }
+
+      /* قسم الرسوم البيانية في الطباعة */
+      .pr-charts-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
         margin-bottom: 14px;
         break-inside: avoid;
       }
-      .pr-cat-heading {
-        font-size: 0.92rem;
-        font-weight: 800;
-        color: #b45309;
-        margin: 8px 0 4px;
-        display: flex;
-        justify-content: space-between;
+      .pr-chart-box {
+        border: 1.2px solid #cbd5e1;
+        border-radius: 10px;
+        background: #ffffff !important;
+        padding: 8px 10px;
+        text-align: center;
       }
+      .pr-chart-title {
+        background: #163a70 !important;
+        color: #ffffff !important;
+        font-size: 0.84rem;
+        font-weight: 800;
+        padding: 5px 10px;
+        border-radius: 6px;
+        margin-bottom: 8px;
+        text-align: right;
+      }
+      .pr-chart-box img {
+        max-width: 100%;
+        max-height: 175px;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        display: block;
+        margin: 0 auto;
+      }
+
+      .pr-section {
+        margin-bottom: 14px;
+      }
+      .pr-section-title {
+        background: #0f294a !important;
+        color: #ffffff !important;
+        font-size: 0.96rem;
+        font-weight: 800;
+        padding: 7px 12px;
+        border-radius: 8px;
+        margin: 0 0 8px;
+        break-after: avoid;
+      }
+
       .print-sheet table {
         width: 100%;
         min-width: 0 !important;
         border-collapse: collapse;
         font-size: 0.82rem;
+        margin-bottom: 8px;
       }
-      .print-sheet th, .print-sheet td {
+      .print-sheet thead {
+        display: table-header-group;
+      }
+      .print-sheet tr {
+        break-inside: avoid;
+      }
+      .print-sheet th {
+        background: #0f294a !important;
+        color: #ffffff !important;
+        font-weight: 800;
+        border: 1px solid #0f294a;
+        padding: 7px 8px;
+        text-align: right;
+      }
+      .print-sheet td {
         border: 1px solid #cbd5e1;
         padding: 6px 8px;
         text-align: right;
-        color: #0f172a;
-        background: #fff !important;
+        color: #0b192c !important;
+        background: #ffffff !important;
       }
-      .print-sheet th {
-        background: #f8fafc !important;
-        font-weight: 800;
+      .print-sheet tbody tr:nth-child(even) td {
+        background: #f4f8fd !important;
       }
-      .pr-total-row td {
-        background: #f1f5f9 !important;
+      .print-sheet tr.pr-total-row td {
+        background: #dbeafe !important;
+        color: #0b1d3a !important;
         font-weight: 800;
+        border-top: 1.5px solid #1d4ed8;
+        border-bottom: 1.5px solid #1d4ed8;
+      }
+
+      .pr-cat-block {
+        margin-bottom: 12px;
+        break-inside: avoid;
+      }
+      .pr-cat-heading {
+        background: #eef4fc !important;
+        border-right: 4px solid #1d4ed8;
+        border-top: 1px solid #bfdbfe;
+        border-bottom: 1px solid #bfdbfe;
+        padding: 5px 10px;
+        font-size: 0.88rem;
+        font-weight: 800;
+        color: #0f294a !important;
+        margin: 6px 0 4px;
+        display: flex;
+        justify-content: space-between;
       }
     }
   </style>
@@ -1100,10 +1216,24 @@
   const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbzI58CJTmlKwVKy9LaFJMAyAq5KGk6RvGLbz8wRjMoshPEA3RkmPV9-7a3qiN4I7cH82A/exec';
   const CACHE_KEY = 'amr_zidan_live_v1';
   const SESSION_KEY = 'amr_zidan_pin_session_v1';
-  const SESSION_DURATION_MS = 60 * 60 * 1000; // ساعة واحدة
-  const HOURLY_SYNC_MS = 60 * 60 * 1000;    // فحص كل ساعة
+  const SESSION_DURATION_MS = 60 * 60 * 1000;
+  const HOURLY_SYNC_MS = 60 * 60 * 1000;
 
-  const EXPENSE_CATS = ['دفعات مقاولين', 'مستخلصات', 'عهد ومهمات', 'مشتريات وخامات', 'مصروفات هندسية', 'تراخيص ورسوم', 'نقل وانتقالات', 'أخرى'];
+  const EXPENSE_CATS = [
+    'مصاريف إدارية',
+    'أعمال ميدانية',
+    'طلبات سباكة',
+    'طلبات كهرباء',
+    'يوميات',
+    'دفعات مقاولين',
+    'مستخلصات',
+    'عهد ومهمات',
+    'مشتريات وخامات',
+    'مصروفات هندسية',
+    'تراخيص ورسوم',
+    'نقل وانتقالات',
+    'أخرى'
+  ];
   const INCOME_CATS = ['تحصيلات عملاء', 'دفعة مقدمة', 'مستخلص جاري', 'إيرادات أخرى'];
 
   let pinDigits = '';
@@ -1413,6 +1543,7 @@
     document.getElementById('themeBtn').textContent = state.dark ? '☀️ نهاري' : '🌙 ليلي';
     saveLocal();
     renderAnalytics();
+    buildPrintReport();
   }
   function toggleReviewMode() {
     state.reviewMode = !state.reviewMode;
@@ -1463,8 +1594,8 @@
 
     stage.addEventListener('touchend', async e => {
       if (!e.changedTouches.length) return;
-      const endX = e.changedTouches[0].clientX;
-      const endY = e.changedTouches[0].clientY;
+      const endX = e.changedTouches.length ? e.changedTouches[0].clientX : startX;
+      const endY = e.changedTouches.length ? e.changedTouches[0].clientY : startY;
       const dx = endX - startX;
       const dy = endY - startY;
 
@@ -1836,11 +1967,26 @@
     showToast('تم حذف المقاول');
   }
 
+  function captureChartImages() {
+    let expImg = '';
+    let cmpImg = '';
+    const c1 = document.getElementById('expenseChart');
+    const c2 = document.getElementById('compareChart');
+    try {
+      if (c1 && c1.width > 0 && c1.height > 0) expImg = c1.toDataURL('image/png', 1.0);
+    } catch (e) {}
+    try {
+      if (c2 && c2.width > 0 && c2.height > 0) cmpImg = c2.toDataURL('image/png', 1.0);
+    } catch (e) {}
+    return { expImg, cmpImg };
+  }
+
   function buildPrintReport() {
     const p = getProject();
     const inc = p.transactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
     const expList = p.transactions.filter(t => t.type === 'expense');
     const exp = expList.reduce((s, t) => s + t.amount, 0);
+    const net = inc - exp;
 
     const byCat = {};
     expList.forEach(t => {
@@ -1857,72 +2003,20 @@
       })
       .sort((a, b) => b.total - a.total);
 
-    const summaryRows = catEntries.length
-      ? catEntries.map(c => `
-          <tr>
-            <td><strong>${c.cat}</strong></td>
-            <td>${fmt(c.total)}</td>
-            <td>${c.pct}%</td>
-          </tr>
-        `).join('') + `
-          <tr class="pr-total-row">
-            <td>الإجمالي الكلي للمصروفات</td>
-            <td>${fmt(exp)}</td>
-            <td>${exp > 0 ? '100%' : '0%'}</td>
-          </tr>
-        `
-      : `<tr><td colspan="3" style="text-align:center;">لا توجد مصروفات مسجلة.</td></tr>`;
-
-    const categoryDetailsHtml = catEntries.length
-      ? catEntries.map(c => `
-          <div class="pr-cat-block">
-            <div class="pr-cat-heading">
-              <span>البند: ${c.cat}</span>
-              <span>إجمالي البند: ${fmt(c.total)} (${c.pct}%)</span>
-            </div>
-            <table>
-              <thead>
-                <tr>
-                  <th style="width:15%;">التاريخ</th>
-                  <th>البيان</th>
-                  <th style="width:15%;">المرجع</th>
-                  <th style="width:15%;">طريقة الدفع</th>
-                  <th style="width:16%;">المبلغ</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${c.items.map(item => `
-                  <tr>
-                    <td>${item.date}</td>
-                    <td>${item.note}</td>
-                    <td>${item.ref || '-'}</td>
-                    <td>${item.method || 'كاش'}</td>
-                    <td><strong>${fmt(item.amount)}</strong></td>
-                  </tr>
-                `).join('')}
-                <tr class="pr-total-row">
-                  <td colspan="4">إجمالي ${c.cat}</td>
-                  <td>${fmt(c.total)}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        `).join('')
-      : `<p style="color:#64748b; font-size:0.88rem;">لا توجد مصروفات لتفصيلها حسب البنود.</p>`;
-
     let run = 0;
     const chronological = [...p.transactions]
       .sort((a, b) => a.date.localeCompare(b.date))
-      .map(t => {
+      .map((t, idx) => {
         run += (t.type === 'income' ? t.amount : -t.amount);
-        return { ...t, run };
+        return { ...t, seq: idx + 1, run };
       });
 
-    const fullLedgerRows = chronological.length
+    const ledgerRows = chronological.length
       ? chronological.map(t => `
           <tr>
+            <td style="text-align:center; font-weight:700;">${t.seq}</td>
             <td>${t.date}</td>
-            <td>${t.note}${t.ref ? ` <span style="color:#64748b;">(${t.ref})</span>` : ''}</td>
+            <td><strong>${t.note}</strong>${t.ref ? ` <span style="color:#334155;">(${t.ref})</span>` : ''}</td>
             <td>${t.category}</td>
             <td>${t.method || 'كاش'}</td>
             <td>${t.type === 'income' ? fmt(t.amount) : '-'}</td>
@@ -1931,70 +2025,131 @@
           </tr>
         `).join('') + `
           <tr class="pr-total-row">
-            <td colspan="4">الإجمالي / الرصيد الختامي</td>
+            <td colspan="5">الإجمالي الكلي / الرصيد الختامي</td>
             <td>${fmt(inc)}</td>
             <td>${fmt(exp)}</td>
-            <td>${fmt(inc - exp)}</td>
+            <td>${fmt(net)}</td>
           </tr>
         `
-      : `<tr><td colspan="7" style="text-align:center;">لا توجد حركات مسجلة.</td></tr>`;
+      : `<tr><td colspan="8" style="text-align:center;">لا توجد حركات مسجلة.</td></tr>`;
+
+    const categoryDetailsHtml = catEntries.length
+      ? catEntries.map(c => `
+          <div class="pr-cat-block">
+            <div class="pr-cat-heading">
+              <span>التصنيف: ${c.cat} (${c.pct}%)</span>
+              <span>الإجمالي: ${fmt(c.total)} جنيه</span>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:7%;">م</th>
+                  <th style="width:15%;">التاريخ</th>
+                  <th>البيان</th>
+                  <th style="width:15%;">رقم السند</th>
+                  <th style="width:14%;">طريقة الدفع</th>
+                  <th style="width:15%;">المبلغ</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${c.items.map((item, i) => `
+                  <tr>
+                    <td style="text-align:center;">${i + 1}</td>
+                    <td>${item.date}</td>
+                    <td>${item.note}</td>
+                    <td>${item.ref || '-'}</td>
+                    <td>${item.method || 'كاش'}</td>
+                    <td><strong>${fmt(item.amount)}</strong></td>
+                  </tr>
+                `).join('')}
+                <tr class="pr-total-row">
+                  <td colspan="5">إجمالي ${c.cat}</td>
+                  <td>${fmt(c.total)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        `).join('')
+      : `<p style="color:#475569; font-size:0.86rem;">لا توجد مصروفات لتفصيلها حسب التصنيف.</p>`;
+
+    const { expImg, cmpImg } = captureChartImages();
+    const chartsHtml = `
+      <div class="pr-charts-row">
+        <div class="pr-chart-box">
+          <div class="pr-chart-title">توزيع المصروفات حسب البنود</div>
+          ${expImg ? `<img src="${expImg}" alt="توزيع المصروفات" />` : `<div style="padding:36px 8px; color:#475569; font-size:0.82rem;">لا توجد بيانات مصروفات كافية للرسم</div>`}
+        </div>
+        <div class="pr-chart-box">
+          <div class="pr-chart-title">التحصيل مقابل المصروفات والصافي</div>
+          ${cmpImg ? `<img src="${cmpImg}" alt="التحصيل مقابل المصروفات" />` : `<div style="padding:36px 8px; color:#475569; font-size:0.82rem;">لا توجد بيانات كافية للرسم</div>`}
+        </div>
+      </div>
+    `;
 
     const printDate = new Date().toLocaleDateString('ar-EG');
 
     document.getElementById('printSheet').innerHTML = `
-      <div class="pr-header">
+      <div class="pr-banner">
         <div>
-          <h2>م. عمرو زيدان — تقرير حسابات المشروع</h2>
-          <div class="pr-meta">
+          <h2>م. عمرو زيدان — كشف حساب وتقرير المشروع</h2>
+          <div class="pr-sub">
             المشروع: <strong>${p.name}</strong>
             ${p.location ? ` • الموقع: <strong>${p.location}</strong>` : ''}
           </div>
         </div>
-        <div class="pr-meta">تاريخ الطباعة: ${printDate}</div>
+        <div class="pr-date-box">تاريخ التقرير: ${printDate}</div>
       </div>
 
+      <div class="pr-summary-grid">
+        <div class="pr-stat-card">
+          <div class="pr-stat-head">إجمالي التحصيل</div>
+          <div class="pr-stat-val pos">${fmt(inc)} جنيه</div>
+        </div>
+        <div class="pr-stat-card">
+          <div class="pr-stat-head">إجمالي المصروفات</div>
+          <div class="pr-stat-val neg">${fmt(exp)} جنيه</div>
+        </div>
+        <div class="pr-stat-card">
+          <div class="pr-stat-head">صافي الرصيد</div>
+          <div class="pr-stat-val">${fmt(net)} جنيه</div>
+        </div>
+      </div>
+
+      ${chartsHtml}
+
       <div class="pr-section">
-        <h3 class="pr-section-title">أولاً: تفصيل البنود والنسب من إجمالي المصروفات</h3>
+        <h3 class="pr-section-title">كشف الحساب العام</h3>
         <table>
           <thead>
             <tr>
-              <th>البند / التصنيف</th>
-              <th style="width:22%;">الإجمالي</th>
-              <th style="width:18%;">النسبة من المصروفات</th>
-            </tr>
-          </thead>
-          <tbody>${summaryRows}</tbody>
-        </table>
-      </div>
-
-      <div class="pr-section">
-        <h3 class="pr-section-title">ثانياً: كشف تفصيلي بحركات كل بند</h3>
-        ${categoryDetailsHtml}
-      </div>
-
-      <div class="pr-section">
-        <h3 class="pr-section-title">ثالثاً: كشف الحساب الكامل</h3>
-        <table>
-          <thead>
-            <tr>
+              <th style="width:6%;">م</th>
               <th style="width:13%;">التاريخ</th>
               <th>البيان</th>
               <th style="width:15%;">التصنيف</th>
-              <th style="width:13%;">طريقة الدفع</th>
+              <th style="width:12%;">طريقة الدفع</th>
               <th style="width:12%;">تحصيل</th>
               <th style="width:12%;">مصروف</th>
               <th style="width:13%;">الرصيد</th>
             </tr>
           </thead>
-          <tbody>${fullLedgerRows}</tbody>
+          <tbody>${ledgerRows}</tbody>
         </table>
+      </div>
+
+      <div class="pr-section">
+        <h3 class="pr-section-title">تفاصيل كل تصنيف</h3>
+        ${categoryDetailsHtml}
       </div>
     `;
   }
 
   function printReport() {
+    renderAnalytics();
     buildPrintReport();
-    window.print();
+    setTimeout(() => {
+      buildPrintReport();
+      window.print();
+    }, 120);
   }
 
   function renderAll() {
@@ -2109,9 +2264,17 @@
         type: 'doughnut',
         data: {
           labels: labels.length ? labels : ['لا توجد بيانات'],
-          datasets: [{ data: values.length ? values : [1], backgroundColor: ['#b45309','#1d4ed8','#b91c1c','#047857','#6d28d9','#0e7490','#64748b'] }]
+          datasets: [{
+            data: values.length ? values : [1],
+            backgroundColor: ['#0f294a','#1d4ed8','#0284c7','#b45309','#047857','#4338ca','#0e7490','#64748b']
+          }]
         },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: txt } } } }
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          plugins: { legend: { position: 'bottom', labels: { color: txt, font: { family: 'Cairo' } } } }
+        }
       });
     }
 
@@ -2122,12 +2285,22 @@
         type: 'bar',
         data: {
           labels: ['التحصيل', 'المصروفات', 'الصافي'],
-          datasets: [{ label: 'جنيه', data: [totalInc, totalExp, totalInc - totalExp], backgroundColor: ['#047857', '#b91c1c', '#b45309'], borderRadius: 8 }]
+          datasets: [{
+            label: 'جنيه',
+            data: [totalInc, totalExp, totalInc - totalExp],
+            backgroundColor: ['#1d4ed8', '#0f294a', '#2563eb'],
+            borderRadius: 8
+          }]
         },
         options: {
-          responsive: true, maintainAspectRatio: false,
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
           plugins: { legend: { display: false } },
-          scales: { x: { ticks: { color: txt } }, y: { ticks: { color: txt } } }
+          scales: {
+            x: { ticks: { color: txt, font: { family: 'Cairo' } } },
+            y: { ticks: { color: txt, font: { family: 'Cairo' } } }
+          }
         }
       });
     }
