@@ -1103,6 +1103,7 @@
   const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbzI58CJTmlKwVKy9LaFJMAyAq5KGk6RvGLbz8wRjMoshPEA3RkmPV9-7a3qiN4I7cH82A/exec';
   const CACHE_KEY = 'amr_zidan_ledger_cache_v6';
   const LEGACY_KEYS = ['amr_zidan_ledger_cache_v5', 'eng_ledger_cache_v4', 'eng_ledger_cache_v3'];
+  const HOURLY_CHECK_MS = 60 * 60 * 1000; // كل ساعة مرة (3,600,000 مللي ثانية)
 
   const EXPENSE_CATS = ['دفعات مقاولين', 'مستخلصات', 'عهد ومهمات', 'مشتريات وخامات', 'مصروفات هندسية', 'تراخيص ورسوم', 'نقل وانتقالات', 'أخرى'];
   const INCOME_CATS = ['تحصيلات عملاء', 'دفعة مقدمة', 'مستخلص جاري', 'إيرادات أخرى'];
@@ -1113,6 +1114,7 @@
   let projectModalMode = 'create';
   let activeContractorId = null;
   let chartExp = null, chartCmp = null;
+  let hourlyCheckTimer = null;
 
   function renderPinDots(mode = '') {
     const dots = document.querySelectorAll('#pinDots .pin-dot');
@@ -1159,6 +1161,7 @@
           document.body.classList.remove('locked-body');
           positionIndicator(document.querySelector('.tab-btn.active'));
           syncFromSheet(false);
+          startHourlyCheck();
         }, 250);
       } else {
         shakePin('رمز الدخول غير صحيح');
@@ -1180,12 +1183,28 @@
   }
 
   function lockApp() {
+    stopHourlyCheck();
     verifiedPin = '';
     pinDigits = '';
     renderPinDots();
     document.getElementById('pinError').textContent = '';
     document.getElementById('lockScreen').classList.remove('unlocked');
     document.body.classList.add('locked-body');
+  }
+
+  function startHourlyCheck() {
+    stopHourlyCheck();
+    hourlyCheckTimer = setInterval(() => {
+      if (!verifiedPin || document.body.classList.contains('locked-body')) return;
+      syncFromSheet(false);
+    }, HOURLY_CHECK_MS);
+  }
+
+  function stopHourlyCheck() {
+    if (hourlyCheckTimer) {
+      clearInterval(hourlyCheckTimer);
+      hourlyCheckTimer = null;
+    }
   }
 
   async function verifyPinWithServer(candidatePin) {
@@ -1324,13 +1343,14 @@
 
   async function syncFromSheet(notify = false) {
     if (!verifiedPin) return;
-    setSyncPill('جوجل شيت: جارٍ الجلب...');
+    setSyncPill('جوجل شيت: جارٍ الفحص...');
     try {
       const res = await fetch(`${SHEET_API_URL}?pin=${encodeURIComponent(verifiedPin)}`);
       const json = await res.json();
       if (!json.ok) throw new Error(json.error || 'Failed');
       applySheetRecords(json.records || []);
-      setSyncPill('جوجل شيت: متصل');
+      const timeNow = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+      setSyncPill(`جوجل شيت: متصل • آخر فحص ${timeNow}`);
       if (notify) showToast('تمت المزامنة مع Google Sheets');
     } catch (err) {
       setSyncPill('جوجل شيت: وضع محلي');
@@ -1773,7 +1793,6 @@
     const expList = p.transactions.filter(t => t.type === 'expense');
     const exp = expList.reduce((s, t) => s + t.amount, 0);
 
-    // Group expenses by category
     const byCat = {};
     expList.forEach(t => {
       const cat = t.category || 'أخرى';
@@ -1789,7 +1808,6 @@
       })
       .sort((a, b) => b.total - a.total);
 
-    // 1. Category breakdown table
     const summaryRows = catEntries.length
       ? catEntries.map(c => `
           <tr>
@@ -1806,7 +1824,6 @@
         `
       : `<tr><td colspan="3" style="text-align:center;">لا توجد مصروفات مسجلة.</td></tr>`;
 
-    // 2. Detailed transactions per category
     const categoryDetailsHtml = catEntries.length
       ? catEntries.map(c => `
           <div class="pr-cat-block">
@@ -1844,7 +1861,6 @@
         `).join('')
       : `<p style="color:#64748b; font-size:0.88rem;">لا توجد مصروفات لتفصيلها حسب البنود.</p>`;
 
-    // 3. Full chronological ledger from start to finish
     let run = 0;
     const chronological = [...p.transactions]
       .sort((a, b) => a.date.localeCompare(b.date))
