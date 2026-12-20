@@ -557,7 +557,6 @@
         width: 100%;
       }
 
-      /* ترويسة التقرير الكحلي/الأزرق */
       .pr-banner {
         background: linear-gradient(135deg, #0b1d3a 0%, #163a70 65%, #1d4ed8 100%) !important;
         color: #ffffff !important;
@@ -593,7 +592,6 @@
         color: #ffffff !important;
       }
 
-      /* كروت الملخص الثلاثة (إجمالي التحصيل / إجمالي المصروفات / صافي الرصيد) */
       .pr-summary-grid {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
@@ -626,7 +624,6 @@
       .pr-stat-val.pos { color: #0f3d7a !important; }
       .pr-stat-val.neg { color: #1e3a8a !important; }
 
-      /* قسم الرسوم البيانية في الطباعة */
       .pr-charts-row {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -661,9 +658,7 @@
         margin: 0 auto;
       }
 
-      .pr-section {
-        margin-bottom: 14px;
-      }
+      .pr-section { margin-bottom: 14px; }
       .pr-section-title {
         background: #0f294a !important;
         color: #ffffff !important;
@@ -682,12 +677,8 @@
         font-size: 0.82rem;
         margin-bottom: 8px;
       }
-      .print-sheet thead {
-        display: table-header-group;
-      }
-      .print-sheet tr {
-        break-inside: avoid;
-      }
+      .print-sheet thead { display: table-header-group; }
+      .print-sheet tr { break-inside: avoid; }
       .print-sheet th {
         background: #0f294a !important;
         color: #ffffff !important;
@@ -703,9 +694,7 @@
         color: #0b192c !important;
         background: #ffffff !important;
       }
-      .print-sheet tbody tr:nth-child(even) td {
-        background: #f4f8fd !important;
-      }
+      .print-sheet tbody tr:nth-child(even) td { background: #f4f8fd !important; }
       .print-sheet tr.pr-total-row td {
         background: #dbeafe !important;
         color: #0b1d3a !important;
@@ -782,7 +771,7 @@
       </div>
     </div>
     <div class="top-actions">
-      <button class="btn btn-glass btn-sm" onclick="syncFromSheet(true)">🔄 مزامنة</button>
+      <button class="btn btn-glass btn-sm" onclick="syncCurrentProject(true)">🔄 مزامنة</button>
       <button class="btn btn-glass btn-sm" onclick="toggleTheme()" id="themeBtn">🌙 ليلي</button>
       <button class="btn btn-glass btn-sm" onclick="printReport()">🖨️ طباعة</button>
       <button class="btn btn-glass btn-sm" onclick="lockApp()">🔒 قفل</button>
@@ -796,10 +785,11 @@
       <label for="projectSelect">المشروع:</label>
       <select id="projectSelect" onchange="switchProject(this.value)"></select>
       <span class="project-meta-tag" id="projectLocationBadge" style="display:none;"></span>
+      <span class="project-meta-tag" id="projectUrlBadge" style="display:none;"></span>
     </div>
     <div class="edit-only" style="display:flex; gap:8px; flex-wrap:wrap;">
       <button class="btn btn-primary btn-sm" onclick="openProjectModal('create')">➕ مشروع جديد</button>
-      <button class="btn btn-outline btn-sm" onclick="openProjectModal('rename')">✏️ تعديل الاسم</button>
+      <button class="btn btn-outline btn-sm" onclick="openProjectModal('rename')">✏️ تعديل الاسم / الرابط</button>
       <button class="btn btn-danger btn-sm" onclick="deleteProject()">🗑️ حذف</button>
     </div>
   </section>
@@ -850,7 +840,7 @@
           </div>
         </div>
         <p style="color:var(--muted); margin-top:0; font-size:0.9rem;">
-          اسحب يمين أو شمال على الشاشة للتنقل بين الأقسام، أو اسحب لأسفل لتحديث البيانات من الشيت.
+          اسحب يمين أو شمال على الشاشة للتنقل بين الأقسام، أو اسحب لأسفل لتحديث بيانات المشروع الحالي من الشيت الخاص بيه.
         </p>
         <div class="table-wrap">
           <table>
@@ -1085,7 +1075,7 @@
 
 <!-- Project Modal -->
 <div class="modal-bg" id="projectModal">
-  <div class="modal" style="max-width:460px;">
+  <div class="modal" style="max-width:500px;">
     <div class="card-head">
       <h2 id="projectModalTitle">🏗️ مشروع جديد</h2>
       <button class="btn btn-outline btn-sm" onclick="closeModal('projectModal')">✖</button>
@@ -1093,11 +1083,16 @@
     <form onsubmit="submitProjectForm(event)">
       <div class="field" style="margin-bottom:12px;">
         <label>اسم المشروع</label>
-        <input type="text" id="pmName" placeholder="مثال: مشروع جديد" required />
+        <input type="text" id="pmName" placeholder="مثال: مشروع السنترلات" required />
       </div>
-      <div class="field" style="margin-bottom:16px;">
+      <div class="field" style="margin-bottom:12px;">
         <label>الموقع / القطاع (اختياري)</label>
         <input type="text" id="pmLocation" placeholder="مثال: دمياط الجديدة" />
+      </div>
+      <div class="field" style="margin-bottom:16px;">
+        <label>رابط نشر Google Apps Script المخصص للمشروع</label>
+        <input type="url" id="pmApiUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+        <small style="color:var(--muted); font-size:0.78rem;">لو سبته فاضي هيستخدم الرابط الافتراضي، ولو حطيت رابط خاص بالمشروع هيسحب ويحفظ منه فقط.</small>
       </div>
       <div style="display:flex; gap:8px; justify-content:flex-end;">
         <button type="button" class="btn btn-outline" onclick="closeModal('projectModal')">إلغاء</button>
@@ -1213,8 +1208,8 @@
 </div>
 
 <script>
-  const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbzI58CJTmlKwVKy9LaFJMAyAq5KGk6RvGLbz8wRjMoshPEA3RkmPV9-7a3qiN4I7cH82A/exec';
-  const CACHE_KEY = 'amr_zidan_live_v1';
+  const DEFAULT_SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbzI58CJTmlKwVKy9LaFJMAyAq5KGk6RvGLbz8wRjMoshPEA3RkmPV9-7a3qiN4I7cH82A/exec';
+  const META_KEY = 'amr_zidan_meta_v2';
   const SESSION_KEY = 'amr_zidan_pin_session_v1';
   const SESSION_DURATION_MS = 60 * 60 * 1000;
   const HOURLY_SYNC_MS = 60 * 60 * 1000;
@@ -1243,6 +1238,56 @@
   let activeContractorId = null;
   let chartExp = null, chartCmp = null;
   let hourlyTimer = null;
+
+  function getProjectApiUrl(project) {
+    const custom = project && String(project.apiUrl || '').trim();
+    return custom || DEFAULT_SHEET_API_URL;
+  }
+
+  function projectCacheKey(projectId) {
+    return `amr_zidan_proj_${projectId}`;
+  }
+
+  function saveProjectCache(project) {
+    if (!project || !project.id) return;
+    localStorage.setItem(projectCacheKey(project.id), JSON.stringify({
+      id: project.id,
+      name: project.name,
+      location: project.location || '',
+      apiUrl: project.apiUrl || '',
+      contractors: project.contractors || [],
+      transactions: project.transactions || []
+    }));
+  }
+
+  function loadProjectCache(projectId) {
+    try {
+      const raw = localStorage.getItem(projectCacheKey(projectId));
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveMeta() {
+    localStorage.setItem(META_KEY, JSON.stringify({
+      currentProjectId: state.currentProjectId,
+      dark: state.dark,
+      reviewMode: state.reviewMode,
+      projects: state.projects.map(p => ({
+        id: p.id,
+        name: p.name,
+        location: p.location || '',
+        apiUrl: p.apiUrl || ''
+      }))
+    }));
+  }
+
+  function saveLocal() {
+    const cur = getProject();
+    if (cur) saveProjectCache(cur);
+    saveMeta();
+  }
 
   function savePinSession(pinValue) {
     localStorage.setItem(SESSION_KEY, JSON.stringify({
@@ -1303,7 +1348,7 @@
       document.getElementById('lockScreen').classList.add('unlocked');
       document.body.classList.remove('locked-body');
       positionIndicator(document.querySelector('.tab-btn.active'));
-      syncFromSheet(false);
+      syncCurrentProject(false);
       startHourlySync();
     }, isAutoSession ? 50 : 220);
   }
@@ -1361,7 +1406,7 @@
         return;
       }
       verifiedPin = validPin;
-      syncFromSheet(false);
+      syncCurrentProject(false);
     }, HOURLY_SYNC_MS);
   }
 
@@ -1373,12 +1418,13 @@
   }
 
   async function verifyPinWithServer(candidatePin) {
+    const p = getProject();
+    const urlBase = getProjectApiUrl(p);
     try {
-      const url = `${SHEET_API_URL}?pin=${encodeURIComponent(candidatePin)}`;
-      const res = await fetch(url);
+      const res = await fetch(`${urlBase}?pin=${encodeURIComponent(candidatePin)}`);
       const json = await res.json();
       if (json && json.ok) {
-        applySheetRecords(json.records || []);
+        applyRecordsToProject(p, json.records || [], json.projectName);
         return true;
       }
       return false;
@@ -1387,57 +1433,60 @@
     }
   }
 
-  function applySheetRecords(records) {
-    const projMap = new Map();
+  function applyRecordsToProject(project, records, fallbackName = '') {
+    if (!project) return;
+    const contractors = [];
+    const transactions = [];
+    let sheetProjectName = fallbackName || project.name;
+    let sheetLocation = project.location || '';
 
     records.forEach(r => {
-      if (r.recordType === 'project') {
-        const pData = r.data || {};
-        const pid = pData.id || r.projectId;
-        if (!pid) return;
-        projMap.set(pid, {
-          id: pid,
-          name: pData.name || r.projectName || 'مشروع',
-          location: pData.location || '',
-          contractors: [],
-          transactions: []
-        });
-      }
-    });
-
-    records.forEach(r => {
-      const pid = r.projectId || (r.data && r.data.projectId);
-      if (!pid) return;
-      if (!projMap.has(pid)) {
-        projMap.set(pid, {
-          id: pid,
-          name: r.projectName || 'مشروع',
-          location: '',
-          contractors: [],
-          transactions: []
-        });
-      }
-      const p = projMap.get(pid);
-      if (r.recordType === 'contractor' && r.data) {
-        p.contractors.push(r.data);
+      if (r.recordType === 'project' && r.data) {
+        sheetProjectName = r.data.name || sheetProjectName;
+        sheetLocation = r.data.location || sheetLocation;
+      } else if (r.recordType === 'contractor' && r.data) {
+        contractors.push(r.data);
       } else if (r.recordType === 'transaction' && r.data) {
-        p.transactions.push(r.data);
+        transactions.push(r.data);
       }
     });
 
-    if (projMap.size > 0) {
-      const arr = Array.from(projMap.values());
-      const keepId = projMap.has(state.currentProjectId) ? state.currentProjectId : arr[0].id;
-      state.projects = arr;
-      state.currentProjectId = keepId;
-    } else {
-      const id = uid('proj');
-      state.projects = [{ id, name: 'مشروع جديد', location: '', contractors: [], transactions: [] }];
-      state.currentProjectId = id;
-    }
+    project.name = sheetProjectName;
+    project.location = sheetLocation;
+    project.contractors = contractors;
+    project.transactions = transactions;
 
-    saveLocal();
+    saveProjectCache(project);
+    saveMeta();
     renderAll();
+  }
+
+  async function pullProjectOnlyFromSheet(project, pinValue, notify = false) {
+    if (!project) return;
+    const urlBase = getProjectApiUrl(project);
+    const activePin = pinValue || verifiedPin || getValidPinSession();
+    if (!activePin) return lockApp();
+
+    setSyncPill('جوجل شيت: سحب المشروع...');
+    try {
+      const res = await fetch(`${urlBase}?pin=${encodeURIComponent(activePin)}`);
+      const json = await res.json();
+      if (!json || !json.ok) throw new Error((json && json.error) || 'BAD_RESPONSE');
+
+      applyRecordsToProject(project, Array.isArray(json.records) ? json.records : [], json.projectName || '');
+
+      const timeNow = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+      setSyncPill(`جوجل شيت: متصل • ${timeNow}`);
+      if (notify) showToast(`تم سحب بيانات "${project.name}" فقط`);
+    } catch (err) {
+      setSyncPill('جوجل شيت: تعذر السحب');
+      if (notify) showToast('تأكد من رابط النشر وصلاحية Anyone');
+    }
+  }
+
+  function syncCurrentProject(notify = false) {
+    const p = getProject();
+    return pullProjectOnlyFromSheet(p, verifiedPin, notify);
   }
 
   function uid(prefix = 'id') {
@@ -1455,10 +1504,6 @@
 
   function setSyncPill(text) {
     document.getElementById('syncStatus').textContent = text;
-  }
-
-  function saveLocal() {
-    localStorage.setItem(CACHE_KEY, JSON.stringify(state));
   }
 
   function getProject() {
@@ -1480,9 +1525,10 @@
     saveLocal();
     const activePin = verifiedPin || getValidPinSession();
     if (!activePin) return lockApp();
+    const urlBase = getProjectApiUrl(project);
     setSyncPill('جوجل شيت: جارٍ الحفظ...');
     try {
-      const res = await fetch(SHEET_API_URL, {
+      const res = await fetch(urlBase, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
@@ -1498,19 +1544,27 @@
         })
       });
       const json = await res.json();
-      if (json.ok) setSyncPill('جوجل شيت: محفوظ');
-      else setSyncPill('جوجل شيت: تحقق من الرمز');
+      if (json.ok) {
+        if (json.id && dataObj.id !== json.id) {
+          dataObj.id = json.id;
+          saveLocal();
+        }
+        setSyncPill('جوجل شيت: محفوظ');
+      } else {
+        setSyncPill('جوجل شيت: تحقق من الرمز');
+      }
     } catch (err) {
       setSyncPill('جوجل شيت: تعذر الإرسال');
     }
   }
 
-  async function deleteRecordOnSheet(id) {
+  async function deleteRecordOnSheet(id, project = getProject()) {
     saveLocal();
     const activePin = verifiedPin || getValidPinSession();
     if (!activePin) return lockApp();
+    const urlBase = getProjectApiUrl(project);
     try {
-      await fetch(SHEET_API_URL, {
+      await fetch(urlBase, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ pin: activePin, action: 'delete', record: { id } })
@@ -1519,37 +1573,20 @@
     } catch (err) {}
   }
 
-  async function syncFromSheet(notify = false) {
-    const activePin = verifiedPin || getValidPinSession();
-    if (!activePin) return lockApp();
-    setSyncPill('جوجل شيت: جارٍ المزامنة...');
-    try {
-      const res = await fetch(`${SHEET_API_URL}?pin=${encodeURIComponent(activePin)}`);
-      const json = await res.json();
-      if (!json.ok) throw new Error(json.error || 'Failed');
-      applySheetRecords(json.records || []);
-      const timeNow = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
-      setSyncPill(`جوجل شيت: متصل • ${timeNow}`);
-      if (notify) showToast('تمت المزامنة مع Google Sheets');
-    } catch (err) {
-      setSyncPill('جوجل شيت: غير متصل');
-      if (notify) showToast('تعذر الاتصال بـ Google Sheets');
-    }
-  }
-
   function toggleTheme() {
     state.dark = !state.dark;
     document.body.classList.toggle('dark', state.dark);
     document.getElementById('themeBtn').textContent = state.dark ? '☀️ نهاري' : '🌙 ليلي';
-    saveLocal();
+    saveMeta();
     renderAnalytics();
     buildPrintReport();
   }
+
   function toggleReviewMode() {
     state.reviewMode = !state.reviewMode;
     document.body.classList.toggle('review-mode', state.reviewMode);
     document.getElementById('reviewBtn').textContent = state.reviewMode ? '✏️ إنهاء وضع العرض' : '👁️ وضع عرض للمقاول';
-    saveLocal();
+    saveMeta();
   }
 
   function positionIndicator(btn) {
@@ -1558,6 +1595,7 @@
     ind.style.width = btn.offsetWidth + 'px';
     ind.style.left = btn.offsetLeft + 'px';
   }
+
   function openTab(id, btn) {
     if (state.reviewMode && id === 'add') id = 'home';
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
@@ -1594,13 +1632,13 @@
 
     stage.addEventListener('touchend', async e => {
       if (!e.changedTouches.length) return;
-      const endX = e.changedTouches.length ? e.changedTouches[0].clientX : startX;
-      const endY = e.changedTouches.length ? e.changedTouches[0].clientY : startY;
+      const endX = e.changedTouches[0].clientX;
+      const endY = e.changedTouches[0].clientY;
       const dx = endX - startX;
       const dy = endY - startY;
 
       if (pullingTop && dy > 85) {
-        await syncFromSheet(true);
+        await syncCurrentProject(true);
       }
       ptr.classList.remove('visible');
       pullingTop = false;
@@ -1622,14 +1660,16 @@
     const p = getProject();
     if (mode === 'create') {
       document.getElementById('projectModalTitle').textContent = '🏗️ مشروع جديد';
-      document.getElementById('projectModalSubmit').textContent = '💾 إنشاء المشروع';
+      document.getElementById('projectModalSubmit').textContent = '💾 إنشاء وربط المشروع';
       document.getElementById('pmName').value = '';
       document.getElementById('pmLocation').value = '';
+      document.getElementById('pmApiUrl').value = '';
     } else {
-      document.getElementById('projectModalTitle').textContent = '✏️ تعديل بيانات المشروع';
+      document.getElementById('projectModalTitle').textContent = '✏️ تعديل بيانات ورابط المشروع';
       document.getElementById('projectModalSubmit').textContent = '💾 حفظ التعديلات';
       document.getElementById('pmName').value = p.name || '';
       document.getElementById('pmLocation').value = p.location || '';
+      document.getElementById('pmApiUrl').value = p.apiUrl || '';
     }
     openModal('projectModal');
   }
@@ -1638,24 +1678,47 @@
     e.preventDefault();
     const name = document.getElementById('pmName').value.trim();
     const location = document.getElementById('pmLocation').value.trim();
+    const apiUrl = document.getElementById('pmApiUrl').value.trim();
     if (!name) return;
 
     if (projectModalMode === 'create') {
-      const proj = { id: uid('proj'), name, location, contractors: [], transactions: [] };
+      const proj = {
+        id: uid('proj'),
+        name,
+        location,
+        apiUrl,
+        contractors: [],
+        transactions: []
+      };
       state.projects.push(proj);
       state.currentProjectId = proj.id;
       closeModal('projectModal');
+      saveProjectCache(proj);
+      saveMeta();
       renderAll();
-      await pushRecord('project', proj, { id: proj.id, name: proj.name, location: proj.location });
-      showToast('تم إنشاء المشروع بنجاح');
+
+      if (apiUrl) {
+        await pullProjectOnlyFromSheet(proj, verifiedPin, true);
+      } else {
+        await pushRecord('project', proj, { id: proj.id, name: proj.name, location: proj.location });
+      }
+      showToast('تم إنشاء المشروع وربطه');
     } else {
       const p = getProject();
       p.name = name;
       p.location = location;
+      p.apiUrl = apiUrl;
       closeModal('projectModal');
+      saveProjectCache(p);
+      saveMeta();
       renderAll();
-      await pushRecord('project', p, { id: p.id, name: p.name, location: p.location });
-      showToast('تم تحديث بيانات المشروع');
+
+      if (apiUrl) {
+        await pullProjectOnlyFromSheet(p, verifiedPin, true);
+      } else {
+        await pushRecord('project', p, { id: p.id, name: p.name, location: p.location });
+      }
+      showToast('تم تحديث بيانات ورابط المشروع');
     }
   }
 
@@ -1664,31 +1727,44 @@
     sel.innerHTML = state.projects.map(p => `<option value="${p.id}" ${p.id === state.currentProjectId ? 'selected' : ''}>${p.name}</option>`).join('');
     const cur = getProject();
     const locEl = document.getElementById('projectLocationBadge');
+    const urlEl = document.getElementById('projectUrlBadge');
+
     if (cur && cur.location) {
       locEl.textContent = '📍 ' + cur.location;
       locEl.style.display = 'inline-block';
     } else {
       locEl.style.display = 'none';
     }
+
+    if (cur && cur.apiUrl) {
+      urlEl.textContent = '🔗 شيت مخصص';
+      urlEl.style.display = 'inline-block';
+    } else {
+      urlEl.textContent = '🔗 الشيت الافتراضي';
+      urlEl.style.display = 'inline-block';
+    }
   }
 
-  function switchProject(id) {
+  async function switchProject(id) {
     state.currentProjectId = id;
-    saveLocal();
+    saveMeta();
+    const p = getProject();
     renderAll();
+    if (verifiedPin || getValidPinSession()) {
+      await pullProjectOnlyFromSheet(p, verifiedPin, false);
+    }
   }
 
   async function deleteProject() {
     if (state.projects.length <= 1) return showToast('يجب وجود مشروع واحد على الأقل');
-    if (!confirm('حذف المشروع نهائياً؟')) return;
+    if (!confirm('حذف المشروع من التطبيق؟ (لن يتم حذف الشيت نفسه على جوجل درايف)')) return;
     const old = getProject();
+    localStorage.removeItem(projectCacheKey(old.id));
     state.projects = state.projects.filter(p => p.id !== old.id);
     state.currentProjectId = state.projects[0].id;
+    saveMeta();
     renderAll();
-    await deleteRecordOnSheet(old.id);
-    (old.contractors || []).forEach(c => deleteRecordOnSheet(c.id));
-    (old.transactions || []).forEach(t => deleteRecordOnSheet(t.id));
-    showToast('تم حذف المشروع');
+    showToast('تم حذف المشروع من القائمة');
   }
 
   function onTxTypeChange() {
@@ -1740,7 +1816,7 @@
     renderAll();
     openTabByName('ledger');
     await pushRecord('transaction', p, tx);
-    showToast('تم حفظ الحركة في الشيت');
+    showToast('تم حفظ الحركة في شيت المشروع');
   }
 
   function openEditTransaction(id) {
@@ -1829,7 +1905,7 @@
     if (activeContractorId && document.getElementById('contractorModal').classList.contains('open')) {
       openContractorDetail(activeContractorId);
     }
-    await deleteRecordOnSheet(id);
+    await deleteRecordOnSheet(id, p);
     showToast('تم الحذف');
   }
 
@@ -1953,7 +2029,7 @@
     renderAll();
     openContractorDetail(activeContractorId);
     await pushRecord('transaction', p, tx);
-    showToast('تم تسجيل الدفعة في الشيت');
+    showToast('تم تسجيل الدفعة في شيت المشروع');
   }
 
   async function deleteCurrentContractor() {
@@ -1963,7 +2039,7 @@
     p.contractors = p.contractors.filter(c => c.id !== id);
     closeModal('contractorModal');
     renderAll();
-    await deleteRecordOnSheet(id);
+    await deleteRecordOnSheet(id, p);
     showToast('تم حذف المقاول');
   }
 
@@ -2320,16 +2396,40 @@
   }
 
   function init() {
-    const saved = localStorage.getItem(CACHE_KEY);
-    if (saved) {
-      try { state = { ...state, ...JSON.parse(saved) }; } catch(e) {}
+    const rawMeta = localStorage.getItem(META_KEY);
+    if (rawMeta) {
+      try {
+        const meta = JSON.parse(rawMeta);
+        state.dark = !!meta.dark;
+        state.reviewMode = !!meta.reviewMode;
+        state.currentProjectId = meta.currentProjectId || null;
+        if (Array.isArray(meta.projects)) {
+          state.projects = meta.projects.map(mp => {
+            const cached = loadProjectCache(mp.id);
+            return {
+              id: mp.id,
+              name: (cached && cached.name) || mp.name || 'مشروع',
+              location: (cached && cached.location) || mp.location || '',
+              apiUrl: (cached && cached.apiUrl) || mp.apiUrl || '',
+              contractors: (cached && cached.contractors) || [],
+              transactions: (cached && cached.transactions) || []
+            };
+          });
+        }
+      } catch (e) {}
     }
+
     if (!state.projects || !state.projects.length) {
       const id = uid('proj');
-      state.projects = [{ id, name: 'مشروع جديد', location: '', contractors: [], transactions: [] }];
+      const proj = { id, name: 'مشروع جديد', location: '', apiUrl: '', contractors: [], transactions: [] };
+      state.projects = [proj];
       state.currentProjectId = id;
-      saveLocal();
+      saveProjectCache(proj);
+      saveMeta();
+    } else if (!state.projects.some(p => p.id === state.currentProjectId)) {
+      state.currentProjectId = state.projects[0].id;
     }
+
     if (state.dark) {
       document.body.classList.add('dark');
       document.getElementById('themeBtn').textContent = '☀️ نهاري';
