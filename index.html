@@ -9,339 +9,773 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
-    :root { --bg:#eef2f6; --surface:#fff; --surface-2:#f8fafc; --text:#0f172a; --muted:#5b6b82; --border:#dbe3ee; --navy:#0f294a; --blue:#1d4ed8; --copper:#b45309; --copper-bg:#fef3c7; --emerald:#047857; --emerald-bg:#d1fae5; --rose:#b91c1c; --rose-bg:#fee2e2; --radius:18px; --shadow:0 10px 28px rgba(15,23,42,.06); }
-    body.dark { --bg:#090d16; --surface:#111827; --surface-2:#0b1120; --text:#f8fafc; --muted:#94a3b8; --border:#1e293b; --blue:#3b82f6; }
-    * { box-sizing:border-box; font-family:'Cairo',sans-serif; }
-    body { margin:0; background:var(--bg); color:var(--text); padding-bottom:64px; font-variant-numeric:tabular-nums; }
-    body.locked-body { overflow:hidden; height:100vh; }
-    .lock-screen { position:fixed; inset:0; z-index:500; background:linear-gradient(155deg,#070b14,#0f172a,#172554); color:#fff; display:flex; align-items:center; justify-content:center; padding:20px; }
-    .lock-screen.unlocked { display:none; }
-    .lock-card { width:100%; max-width:360px; background:rgba(15,23,42,.85); border:1px solid rgba(148,163,184,.25); border-radius:26px; padding:24px; text-align:center; }
-    .pin-dots { display:flex; justify-content:center; gap:12px; margin:14px 0; direction:ltr; }
-    .pin-dot { width:15px; height:15px; border-radius:50%; border:2px solid #94a3b8; }
-    .pin-dot.filled { background:#3b82f6; border-color:#60a5fa; }
-    .keypad { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; direction:ltr; }
-    .key-btn { height:56px; border-radius:16px; border:1px solid rgba(148,163,184,.2); background:#1e293b; color:#fff; font-size:1.25rem; font-weight:800; cursor:pointer; }
-    .topbar { background:linear-gradient(135deg,#0b1d3a,#172554,#1d4ed8); color:#fff; padding:14px 20px; position:sticky; top:0; z-index:60; }
-    .topbar-inner { max-width:1160px; margin:auto; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
-    .container { max-width:1160px; margin:18px auto 0; padding:0 16px; }
-    .btn { border:none; border-radius:12px; padding:9px 14px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
-    .btn-primary { background:var(--blue); color:#fff; }
-    .btn-glass { background:rgba(255,255,255,.14); color:#fff; border:1px solid rgba(255,255,255,.22); }
-    .btn-outline { background:var(--surface); color:var(--text); border:1px solid var(--border); }
-    .btn-danger { background:var(--rose-bg); color:var(--rose); }
-    .btn-sm { padding:6px 10px; font-size:.82rem; border-radius:9px; }
-    .project-bar { background:var(--surface); border:1px solid var(--border); border-left:5px solid var(--copper); border-radius:var(--radius); padding:14px 18px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; box-shadow:var(--shadow); margin-bottom:16px; }
-    select, input { background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:12px; padding:9px 12px; font-size:.92rem; }
-    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin-bottom:16px; }
-    .kpi { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow); }
-    .kpi .k-val { font-size:1.65rem; font-weight:800; }
-    .kpi.inc .k-val { color:var(--emerald); } .kpi.exp .k-val { color:var(--rose); } .kpi.bal .k-val { color:var(--copper); } .kpi.con .k-val { color:var(--blue); }
-    .tabs-wrap { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:6px; display:flex; gap:6px; overflow-x:auto; margin-bottom:16px; }
-    .tab-btn { background:transparent; color:var(--muted); border:none; border-radius:12px; padding:9px 14px; font-weight:800; cursor:pointer; white-space:nowrap; }
-    .tab-btn.active { background:linear-gradient(135deg,#172554,#1d4ed8); color:#fff; }
-    .tab-panel { display:none; } .tab-panel.active { display:block; }
-    .card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:18px; box-shadow:var(--shadow); margin-bottom:16px; }
-    .form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; }
-    .field { display:flex; flex-direction:column; gap:6px; } .full { grid-column:1/-1; }
-    .table-wrap { overflow-x:auto; }
-    table { width:100%; border-collapse:collapse; min-width:700px; }
-    th, td { padding:10px; text-align:right; border-bottom:1px solid var(--border); font-size:.88rem; }
-    th { background:var(--surface-2); color:var(--muted); font-weight:800; }
-    .charts-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; }
-    .chart-box { position:relative; height:270px; }
-    .modal-bg { position:fixed; inset:0; background:rgba(2,6,23,.65); display:none; align-items:center; justify-content:center; z-index:120; padding:14px; }
-    .modal-bg.open { display:flex; }
-    .modal { background:var(--surface); border:1px solid var(--border); border-radius:20px; width:100%; max-width:520px; padding:20px; display:flex; flex-direction:column; gap:10px; }
-    .print-sheet { display:none; }
+    :root {
+      --bg: #eef2f6;
+      --grid-line: rgba(15, 23, 42, 0.045);
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #5b6b82;
+      --border: #dbe3ee;
+      --navy: #0f172a;
+      --blue: #1d4ed8;
+      --copper: #b45309;
+      --copper-bg: #fef3c7;
+      --emerald: #047857;
+      --emerald-bg: #d1fae5;
+      --rose: #b91c1c;
+      --rose-bg: #fee2e2;
+      --radius: 18px;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.dark {
+      --bg: #090d16;
+      --grid-line: rgba(148, 163, 184, 0.05);
+      --surface: #111827;
+      --surface-2: #0b1120;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #1e293b;
+      --navy: #3b82f6;
+      --blue: #3b82f6;
+      --copper: #f59e0b;
+      --copper-bg: rgba(245, 158, 11, 0.14);
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --rose: #f87171;
+      --rose-bg: rgba(248, 113, 113, 0.14);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      transition: background-color 0.35s var(--spring), color 0.35s var(--spring);
+      padding-bottom: 64px;
+      overscroll-behavior-y: contain;
+    }
+
+    body.locked-body { overflow: hidden; height: 100vh; }
+
+    .lock-screen {
+      position: fixed; inset: 0; z-index: 500;
+      background:
+        radial-gradient(circle at 50% 15%, rgba(37, 99, 235, 0.25), transparent 55%),
+        linear-gradient(155deg, #070b14 0%, #0f172a 55%, #172554 100%);
+      color: #f8fafc; display: flex; align-items: center; justify-content: center; padding: 20px;
+      transition: opacity 0.4s var(--spring), transform 0.45s var(--spring), visibility 0.4s;
+    }
+    .lock-screen.unlocked { opacity: 0; transform: scale(1.04); visibility: hidden; pointer-events: none; }
+    .lock-card {
+      width: 100%; max-width: 360px; background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.2); backdrop-filter: blur(16px);
+      border-radius: 28px; padding: 28px 24px; text-align: center; box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+    }
+    .lock-badge { display: inline-block; background: rgba(59, 130, 246, 0.18); color: #93c5fd; border: 1px solid rgba(147, 197, 253, 0.25); padding: 4px 12px; border-radius: 99px; font-size: 0.78rem; font-weight: 800; margin-bottom: 8px; }
+    .lock-title { margin: 0; font-size: 1.35rem; font-weight: 800; }
+    .lock-sub { margin: 4px 0 18px; font-size: 0.84rem; color: #94a3b8; }
+    .pin-dots { display: flex; justify-content: center; gap: 14px; margin-bottom: 14px; direction: ltr; }
+    .pin-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(148, 163, 184, 0.45); transition: 0.2s; }
+    .pin-dot.filled { background: #3b82f6; border-color: #60a5fa; transform: scale(1.15); box-shadow: 0 0 14px rgba(59, 130, 246, 0.75); }
+    .pin-dot.success { background: #10b981; border-color: #34d399; box-shadow: 0 0 16px rgba(16, 185, 129, 0.85); }
+    .pin-error { min-height: 22px; font-size: 0.82rem; font-weight: 700; color: #f87171; margin-bottom: 12px; }
+    .shake { animation: pinShake 0.36s ease; }
+    @keyframes pinShake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-10px)} 40%{transform:translateX(10px)} 60%{transform:translateX(-7px)} 80%{transform:translateX(7px)} }
+    .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; direction: ltr; }
+    .key-btn { height: 62px; border-radius: 18px; border: 1px solid rgba(148, 163, 184, 0.18); background: rgba(30, 41, 59, 0.72); color: #f8fafc; font-size: 1.35rem; font-weight: 800; cursor: pointer; }
+    .key-btn:active { transform: scale(0.9); background: rgba(37, 99, 235, 0.45); }
+
+    .ptr-indicator { position: fixed; top: -54px; left: 50%; transform: translateX(-50%); background: var(--surface); color: var(--text); border: 1px solid var(--border); padding: 8px 18px; border-radius: 99px; font-size: 0.85rem; font-weight: 700; box-shadow: var(--shadow); z-index: 90; transition: top 0.25s var(--spring); }
+    .ptr-indicator.visible { top: 76px; }
+    .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(90px); background: #0f172a; color: #fff; padding: 11px 22px; border-radius: 99px; font-size: 0.9rem; font-weight: 700; z-index: 200; opacity: 0; transition: transform 0.35s var(--spring), opacity 0.3s ease; }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    .topbar { background: linear-gradient(135deg, #0b1324 0%, #172554 60%, #1e3a8a 100%); color: #fff; padding: 16px 20px; position: sticky; top: 0; z-index: 60; border-bottom: 1px solid rgba(255,255,255,0.1); box-shadow: 0 8px 24px rgba(11, 19, 36, 0.2); }
+    .topbar-inner { max-width: 1160px; margin: auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .brand-title { margin: 0; font-size: 1.35rem; font-weight: 800; }
+    .brand-sub { margin: 2px 0 0; font-size: 0.8rem; color: #cbd5e1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .sync-pill { background: rgba(255,255,255,0.14); padding: 2px 10px; border-radius: 99px; font-size: 0.75rem; font-weight: 700; }
+    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .container { max-width: 1160px; margin: 18px auto 0; padding: 0 16px; }
+
+    .btn { border: none; border-radius: 12px; padding: 10px 16px; min-height: 42px; font-size: 0.9rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: transform 0.2s var(--spring); }
+    .btn:active { transform: scale(0.94); }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-glass { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+    .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .btn-copper { background: var(--copper); color: #fff; }
+    .btn-success { background: var(--emerald); color: #fff; }
+    .btn-danger { background: var(--rose-bg); color: var(--rose); }
+    .btn-sm { padding: 6px 10px; min-height: 34px; font-size: 0.8rem; border-radius: 9px; }
+
+    .project-bar { background: var(--surface); border: 1px solid var(--border); border-left: 5px solid var(--copper); border-radius: var(--radius); padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; box-shadow: var(--shadow); margin-bottom: 16px; }
+    .project-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex: 1; }
+    .project-meta-tag { background: var(--surface-2); border: 1px solid var(--border); padding: 4px 10px; border-radius: 99px; font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+    select, input { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 10px 13px; min-height: 42px; font-size: 0.94rem; outline: none; }
+
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
+    .kpi .k-label { font-size: 0.85rem; font-weight: 700; color: var(--muted); }
+    .kpi .k-val { font-size: 1.72rem; font-weight: 800; margin: 6px 0 2px; }
+    .kpi.inc .k-val { color: var(--emerald); } .kpi.exp .k-val { color: var(--rose); } .kpi.bal .k-val { color: var(--copper); } .kpi.con .k-val { color: var(--blue); }
+
+    .tabs-wrap { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 6px; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin-bottom: 18px; box-shadow: var(--shadow); }
+    .tabs-wrap::-webkit-scrollbar { display: none; }
+    .tab-btn { position: relative; z-index: 2; flex: 1; min-width: max-content; background: transparent; color: var(--muted); border: none; border-radius: 12px; padding: 10px 16px; min-height: 42px; font-weight: 800; font-size: 0.9rem; cursor: pointer; }
+    .tab-btn.active { color: #fff; }
+    .tab-indicator { position: absolute; top: 6px; bottom: 6px; background: linear-gradient(135deg, #172554, #1d4ed8); border-radius: 12px; z-index: 1; transition: left 0.35s var(--spring), width 0.35s var(--spring); }
+
+    .swipe-stage { touch-action: pan-y; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: panelEnter 0.36s var(--spring); }
+    @keyframes panelEnter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); margin-bottom: 16px; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+    .card-head h2 { margin: 0; font-size: 1.15rem; font-weight: 800; }
+    .quick-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .chip { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); padding: 6px 12px; border-radius: 99px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 0.85rem; font-weight: 700; color: var(--muted); }
+    .full { grid-column: 1 / -1; }
+
+    .contractors-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(285px, 1fr)); gap: 14px; }
+    .c-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px; padding: 18px; cursor: pointer; display: flex; flex-direction: column; gap: 10px; }
+    .c-top { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
+    .c-name { margin: 0; font-size: 1.1rem; font-weight: 800; }
+    .c-tag { background: var(--copper-bg); color: var(--copper); padding: 3px 10px; border-radius: 99px; font-size: 0.78rem; font-weight: 800; }
+    .c-meta { display: flex; justify-content: space-between; font-size: 0.88rem; border-top: 1px dashed var(--border); padding-top: 10px; }
+    .prog { height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; }
+    .prog > div { height: 100%; background: var(--copper); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 740px; }
+    th, td { padding: 12px; text-align: right; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+    th { background: var(--surface-2); color: var(--muted); font-weight: 800; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 0.78rem; font-weight: 800; }
+    .b-in { background: var(--emerald-bg); color: var(--emerald); }
+    .b-out { background: var(--rose-bg); color: var(--rose); }
+    .b-pay { background: var(--copper-bg); color: var(--copper); }
+    .row-actions { display: flex; gap: 6px; align-items: center; }
+    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .chart-box { position: relative; height: 280px; }
+    .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .filters input, .filters select { flex: 1; min-width: 150px; }
+    .empty { text-align: center; padding: 34px 16px; color: var(--muted); }
+
+    .modal-bg { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.65); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; z-index: 120; padding: 14px; }
+    .modal-bg.open { display: flex; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; width: 100%; max-width: 800px; max-height: 90vh; overflow-y: auto; padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.35); }
+
+    body.review-mode .edit-only { display: none !important; }
+    .review-banner { display: none; background: var(--copper-bg); color: var(--copper); border: 1px solid var(--copper); border-radius: 12px; padding: 10px 14px; font-size: 0.85rem; font-weight: 800; margin-bottom: 14px; justify-content: space-between; align-items: center; }
+    body.review-mode .review-banner { display: flex; }
+
+    .print-sheet { display: none; }
     @media print {
-      @page { size:A4 portrait; margin:10mm; }
-      .topbar, .tabs-wrap, .project-bar, .kpis, .btn, .modal-bg, #swipeStage { display:none !important; }
-      body { background:#fff !important; color:#0b192c !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-      .print-sheet { display:block !important; }
-      .pr-banner { background:linear-gradient(135deg,#0b1d3a,#1d4ed8) !important; color:#fff !important; padding:14px 18px; border-radius:12px; display:flex; justify-content:space-between; margin-bottom:12px; }
-      .pr-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:12px; }
-      .pr-card { border:1.5px solid #1e3a8a; border-radius:10px; overflow:hidden; text-align:center; }
-      .pr-card div:first-child { background:#0f294a !important; color:#fff !important; padding:6px; font-weight:800; }
-      .pr-card div:last-child { padding:10px; font-weight:800; color:#0f294a; }
-      .pr-charts { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
-      .pr-charts img { max-width:100%; max-height:170px; object-fit:contain; display:block; margin:auto; }
-      .print-sheet table { min-width:0 !important; }
-      .print-sheet th { background:#0f294a !important; color:#fff !important; }
+      @page { size: A4 portrait; margin: 11mm 10mm; }
+      .topbar, .tabs-wrap, .project-bar, .no-print, .btn, .filters, .toast, .ptr-indicator, .lock-screen, .swipe-stage, .kpis { display: none !important; }
+      body { background: #fff !important; color: #0b192c !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .print-sheet { display: block !important; width: 100%; }
+      .pr-banner { background: linear-gradient(135deg, #0b1d3a 0%, #163a70 65%, #1d4ed8 100%) !important; color: #fff !important; border-radius: 12px; padding: 14px 18px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+      .pr-summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+      .pr-stat-card { border: 1.5px solid #1e3a8a; border-radius: 10px; overflow: hidden; text-align: center; }
+      .pr-stat-head { background: #0f294a !important; color: #fff !important; padding: 6px 10px; font-weight: 800; }
+      .pr-stat-val { padding: 10px 8px; font-size: 1.15rem; font-weight: 800; color: #0f294a; background: #f8fbff; }
+      .pr-charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+      .pr-chart-box { border: 1.2px solid #cbd5e1; border-radius: 10px; padding: 8px 10px; text-align: center; }
+      .pr-chart-title { background: #163a70 !important; color: #fff !important; padding: 5px 10px; border-radius: 6px; margin-bottom: 8px; text-align: right; font-weight: 800; }
+      .pr-chart-box img { max-width: 100%; max-height: 175px; object-fit: contain; display: block; margin: auto; }
+      .pr-section-title { background: #0f294a !important; color: #fff !important; padding: 7px 12px; border-radius: 8px; margin: 0 0 8px; font-weight: 800; }
+      .print-sheet table { width: 100%; min-width: 0 !important; border-collapse: collapse; font-size: 0.82rem; margin-bottom: 10px; }
+      .print-sheet th { background: #0f294a !important; color: #fff !important; border: 1px solid #0f294a; padding: 7px 8px; text-align: right; }
+      .print-sheet td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: right; }
+      .pr-cat-heading { background: #eef4fc !important; border-right: 4px solid #1d4ed8; padding: 5px 10px; font-weight: 800; display: flex; justify-content: space-between; margin-top: 8px; }
     }
   </style>
 </head>
 <body class="locked-body">
-  <div class="lock-screen" id="lockScreen">
-    <div class="lock-card">
-      <h2 style="margin:0;">م. عمرو زيدان</h2>
-      <div style="color:#94a3b8;font-size:.85rem;">أدخل رمز المرور (صالح ساعة)</div>
-      <div class="pin-dots" id="pinDots"><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span></div>
-      <div id="pinMsg" style="min-height:20px;color:#f87171;font-weight:700;margin-bottom:10px;"></div>
-      <div class="keypad">
-        <button class="key-btn" onclick="pressPin('1')">1</button><button class="key-btn" onclick="pressPin('2')">2</button><button class="key-btn" onclick="pressPin('3')">3</button>
-        <button class="key-btn" onclick="pressPin('4')">4</button><button class="key-btn" onclick="pressPin('5')">5</button><button class="key-btn" onclick="pressPin('6')">6</button>
-        <button class="key-btn" onclick="pressPin('7')">7</button><button class="key-btn" onclick="pressPin('8')">8</button><button class="key-btn" onclick="pressPin('9')">9</button>
-        <button class="key-btn" onclick="pinDigits='';renderDots()">مسح</button><button class="key-btn" onclick="pressPin('0')">0</button><button class="key-btn" onclick="pinDigits=pinDigits.slice(0,-1);renderDots()">⌫</button>
-      </div>
+
+<div class="lock-screen" id="lockScreen" aria-modal="true" role="dialog">
+  <div class="lock-card" id="lockCard">
+    <div class="lock-badge">دخول آمن • صالح لمدة ساعة</div>
+    <h2 class="lock-title">م. عمرو زيدان</h2>
+    <p class="lock-sub">أدخل رمز المرور للوصول إلى الحسابات</p>
+    <div class="pin-dots" id="pinDots"><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span></div>
+    <div class="pin-error" id="pinError"></div>
+    <div class="keypad">
+      <button type="button" class="key-btn" onclick="pressPin('1')">1</button>
+      <button type="button" class="key-btn" onclick="pressPin('2')">2</button>
+      <button type="button" class="key-btn" onclick="pressPin('3')">3</button>
+      <button type="button" class="key-btn" onclick="pressPin('4')">4</button>
+      <button type="button" class="key-btn" onclick="pressPin('5')">5</button>
+      <button type="button" class="key-btn" onclick="pressPin('6')">6</button>
+      <button type="button" class="key-btn" onclick="pressPin('7')">7</button>
+      <button type="button" class="key-btn" onclick="pressPin('8')">8</button>
+      <button type="button" class="key-btn" onclick="pressPin('9')">9</button>
+      <button type="button" class="key-btn" onclick="clearPin()">مسح</button>
+      <button type="button" class="key-btn" onclick="pressPin('0')">0</button>
+      <button type="button" class="key-btn" onclick="backspacePin()">⌫</button>
     </div>
   </div>
+</div>
 
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div>
-        <strong>م. عمرو زيدان • حسابات المشروعات والمقاولين</strong>
-        <div id="syncStatus" style="font-size:.8rem;color:#dbeafe;">جوجل شيت: جاهز</div>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn btn-glass btn-sm" onclick="syncFromSheet(true)">🔄 مزامنة</button>
-        <button class="btn btn-glass btn-sm" onclick="toggleTheme()">🌙 ليلي</button>
-        <button class="btn btn-glass btn-sm" onclick="printReport()">🖨️ طباعة</button>
-        <button class="btn btn-glass btn-sm" onclick="lockApp()">🔒 قفل</button>
+<div class="ptr-indicator" id="ptrIndicator">🔄 جارٍ المزامنة مع Google Sheets...</div>
+<div class="toast" id="toast"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div>
+      <h1 class="brand-title">م. عمرو زيدان</h1>
+      <div class="brand-sub">
+        <span>حسابات المشروعات والمقاولين</span>
+        <span class="sync-pill" id="syncStatus">جوجل شيت: جاهز</span>
       </div>
     </div>
-  </header>
+    <div class="top-actions">
+      <button class="btn btn-glass btn-sm" onclick="syncFromSheet(true)">🔄 مزامنة</button>
+      <button class="btn btn-glass btn-sm" onclick="toggleTheme()" id="themeBtn">🌙 ليلي</button>
+      <button class="btn btn-glass btn-sm" onclick="printReport()">🖨️ طباعة</button>
+      <button class="btn btn-glass btn-sm" onclick="lockApp()">🔒 قفل</button>
+    </div>
+  </div>
+</header>
 
-  <main class="container">
-    <section class="project-bar">
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-        <label style="font-weight:800;">المشروع:</label>
-        <select id="projectSelect" onchange="switchProject(this.value)"></select>
-        <span id="projectMeta" style="font-size:.82rem;color:var(--muted);"></span>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn btn-primary btn-sm" onclick="openProjectModal('create')">➕ مشروع جديد</button>
-        <button class="btn btn-outline btn-sm" onclick="openProjectModal('edit')">✏️ تعديل اللينكات</button>
-        <button class="btn btn-danger btn-sm" onclick="deleteProject()">🗑️ حذف</button>
-      </div>
-    </section>
+<main class="container">
+  <section class="project-bar">
+    <div class="project-left">
+      <label for="projectSelect" style="font-weight:800; color:var(--muted);">المشروع:</label>
+      <select id="projectSelect" onchange="switchProject(this.value)"></select>
+      <span class="project-meta-tag" id="projectLocationBadge" style="display:none;"></span>
+    </div>
+    <div class="edit-only" style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn btn-primary btn-sm" onclick="openProjectModal('create')">➕ مشروع جديد</button>
+      <button class="btn btn-outline btn-sm" onclick="openProjectModal('rename')">✏️ تعديل الاسم / اللينك</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteProject()">🗑️ حذف</button>
+    </div>
+  </section>
 
-    <section class="kpis">
-      <div class="kpi inc"><div>إجمالي التحصيل</div><div class="k-val" id="kpiInc">0</div></div>
-      <div class="kpi exp"><div>إجمالي المصروفات</div><div class="k-val" id="kpiExp">0</div></div>
-      <div class="kpi bal"><div>صافي الرصيد</div><div class="k-val" id="kpiBal">0</div></div>
-      <div class="kpi con"><div>مدفوعات المقاولين</div><div class="k-val" id="kpiCon">0</div></div>
-    </section>
+  <section class="kpis">
+    <div class="kpi inc"><div class="k-label">إجمالي التحصيل (C)</div><div class="k-val" id="kpiIncome">0</div><div class="k-sub">جنيه مصري</div></div>
+    <div class="kpi exp"><div class="k-label">إجمالي المصروفات (D)</div><div class="k-val" id="kpiExpense">0</div><div class="k-sub">شامل دفعات المقاولين</div></div>
+    <div class="kpi bal"><div class="k-label">صافي الرصيد (E)</div><div class="k-val" id="kpiBalance">0</div><div class="k-sub">الرصيد الجاري للمشروع</div></div>
+    <div class="kpi con"><div class="k-label">مدفوعات المقاولين</div><div class="k-val" id="kpiContractors">0</div><div class="k-sub" id="kpiContractorsCount">0 مقاول</div></div>
+  </section>
 
-    <div class="print-sheet" id="printSheet"></div>
+  <div class="print-sheet" id="printSheet"></div>
 
-    <nav class="tabs-wrap">
-      <button class="tab-btn active" onclick="openTab('home',this)">🏠 الرئيسية</button>
-      <button class="tab-btn" onclick="openTab('add',this)">➕ إضافة حركة</button>
-      <button class="tab-btn" onclick="openTab('ledger',this)">📋 كشف الحساب</button>
-      <button class="tab-btn" onclick="openTab('analytics',this)">📊 تحليل المصروفات</button>
-    </nav>
+  <nav class="tabs-wrap" id="tabsWrap">
+    <div class="tab-indicator" id="tabIndicator"></div>
+    <button class="tab-btn active" data-tab="home" onclick="openTab('home', this)">🏠 الرئيسية</button>
+    <button class="tab-btn" data-tab="contractors" onclick="openTab('contractors', this)">👷 المقاولين</button>
+    <button class="tab-btn edit-only" data-tab="add" onclick="openTab('add', this)">➕ إضافة حركة</button>
+    <button class="tab-btn" data-tab="ledger" onclick="openTab('ledger', this)">📋 كشف الحساب</button>
+    <button class="tab-btn" data-tab="analytics" onclick="openTab('analytics', this)">📊 تحليل المصروفات</button>
+  </nav>
 
-    <div id="swipeStage">
-      <section id="tab-home" class="tab-panel active">
-        <div class="card">
-          <h3 style="margin:0 0 12px;">أحدث الحركات</h3>
-          <div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>البيان</th><th>التصنيف</th><th>الطريقة</th><th>النوع</th><th>المبلغ</th></tr></thead><tbody id="recentBody"></tbody></table></div>
+  <div class="swipe-stage" id="swipeStage">
+    <section id="tab-home" class="tab-panel active">
+      <div class="card">
+        <div class="card-head">
+          <h2>ملخص المشروع وأحدث الحركات</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm edit-only" onclick="openTabByName('add')">➕ إضافة حركة</button>
+            <button class="btn btn-copper btn-sm" onclick="openTabByName('contractors')">👷 المقاولين</button>
+            <button class="btn btn-outline btn-sm" onclick="exportCSV()">📥 تصدير CSV</button>
+          </div>
         </div>
-      </section>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>التاريخ (F)</th><th>البيان (B)</th><th>التصنيف (G)</th><th>طريقة الدفع</th><th>النوع</th><th>المبلغ</th></tr></thead>
+            <tbody id="recentTxBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
 
-      <section id="tab-add" class="tab-panel">
-        <div class="card">
-          <h3 style="margin:0 0 12px;">تسجيل حركة جديدة</h3>
-          <form onsubmit="saveTx(event)" class="form-grid">
-            <div class="field"><label>النوع</label><select id="txType" onchange="fillCats()"><option value="expense">مصروف</option><option value="income">تحصيل</option></select></div>
-            <div class="field"><label>التاريخ</label><input type="date" id="txDate" required /></div>
-            <div class="field"><label>المبلغ</label><input type="number" id="txAmount" min="1" step="any" required /></div>
-            <div class="field"><label>التصنيف</label><select id="txCat"></select></div>
+    <section id="tab-contractors" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <h2>👷 المقاولين وكشوف دفعاتهم</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" onclick="toggleReviewMode()" id="reviewBtn">👁️ وضع عرض للمقاول</button>
+            <button class="btn btn-primary btn-sm edit-only" onclick="openModal('addContractorModal')">➕ إضافة مقاول</button>
+          </div>
+        </div>
+        <div class="review-banner">
+          <span>وضع العرض نشط</span>
+          <button class="btn btn-copper btn-sm" onclick="toggleReviewMode()">إنهاء العرض</button>
+        </div>
+        <div class="contractors-grid" id="contractorsGrid"></div>
+      </div>
+    </section>
+
+    <section id="tab-add" class="tab-panel edit-only">
+      <div class="card">
+        <div class="card-head"><h2>➕ تسجيل حركة جديدة</h2></div>
+        <form id="txForm" onsubmit="saveTransaction(event)">
+          <div class="form-grid">
+            <div class="field"><label>نوع الحركة</label><select id="txType" onchange="onTxTypeChange()"><option value="expense">مصروف (مدين D)</option><option value="income">تحصيل (دائن C)</option></select></div>
+            <div class="field"><label>التاريخ (F)</label><input type="date" id="txDate" required /></div>
+            <div class="field">
+              <label>المبلغ (جنيه)</label>
+              <input type="number" id="txAmount" min="1" step="any" placeholder="0" required />
+              <div class="quick-chips">
+                <span class="chip" onclick="addQuickAmount('txAmount', 1000)">+1,000</span>
+                <span class="chip" onclick="addQuickAmount('txAmount', 5000)">+5,000</span>
+                <span class="chip" onclick="addQuickAmount('txAmount', 10000)">+10,000</span>
+                <span class="chip" onclick="addQuickAmount('txAmount', 50000)">+50,000</span>
+              </div>
+            </div>
+            <div class="field"><label>التصنيف (G)</label><select id="txCategory" onchange="onCategoryChange()"></select></div>
+            <div class="field" id="txContractorWrap" style="display:none;"><label>المقاول</label><select id="txContractor"></select></div>
             <div class="field"><label>طريقة الدفع</label><select id="txMethod"><option>كاش</option><option>إنستاباي</option><option>فودافون كاش</option><option>تحويل بنكي</option><option>شيك</option></select></div>
-            <div class="field"><label>رقم السند</label><input type="text" id="txRef" /></div>
-            <div class="field full"><label>البيان</label><input type="text" id="txNote" required /></div>
-            <div class="full"><button class="btn btn-primary" type="submit">💾 حفظ وترحيل</button></div>
-          </form>
-        </div>
-      </section>
+            <div class="field"><label>الرقم / المرجع (A)</label><input type="text" id="txRef" placeholder="مثال: 1 أو 204" /></div>
+            <div class="field full"><label>البيان (B)</label><input type="text" id="txNote" placeholder="مثال: دفعة عربون، فاتورة كهرباء..." required /></div>
+          </div>
+          <div style="margin-top:16px; display:flex; gap:10px;">
+            <button type="submit" class="btn btn-primary">💾 حفظ الحركة</button>
+          </div>
+        </form>
+      </div>
+    </section>
 
-      <section id="tab-ledger" class="tab-panel">
-        <div class="card">
-          <h3 style="margin:0 0 12px;">كشف الحساب</h3>
-          <div class="table-wrap"><table><thead><tr><th>م</th><th>التاريخ</th><th>البيان</th><th>التصنيف</th><th>الطريقة</th><th>تحصيل</th><th>مصروف</th><th>الرصيد</th><th>حذف</th></tr></thead><tbody id="ledgerBody"></tbody></table></div>
+    <section id="tab-ledger" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <h2>📋 كشف الحساب</h2>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-outline btn-sm" onclick="exportCSV()">📥 CSV</button>
+            <button class="btn btn-primary btn-sm" onclick="printReport()">🖨️ طباعة</button>
+          </div>
         </div>
-      </section>
+        <div class="filters">
+          <input type="text" id="filterSearch" placeholder="بحث في البيان أو التصنيف..." oninput="renderLedger()" />
+          <select id="filterType" onchange="renderLedger()"><option value="all">كل الأنواع</option><option value="income">تحصيل (C)</option><option value="expense">مصروف (D)</option></select>
+          <select id="filterMethod" onchange="renderLedger()"><option value="all">كل طرق الدفع</option><option>كاش</option><option>إنستاباي</option><option>فودافون كاش</option><option>تحويل بنكي</option><option>شيك</option></select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>التاريخ (F)</th><th>البيان (B)</th><th>التصنيف (G)</th><th>الطريقة</th><th>دائن / تحصيل (C)</th><th>مدين / مصروف (D)</th><th>الرصيد (E)</th><th class="no-print edit-only">إجراء</th></tr></thead>
+            <tbody id="ledgerBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
 
-      <section id="tab-analytics" class="tab-panel">
-        <div class="charts-grid">
-          <div class="card"><div class="chart-box"><canvas id="expChart"></canvas></div></div>
-          <div class="card"><div class="chart-box"><canvas id="cmpChart"></canvas></div></div>
-        </div>
-      </section>
+    <section id="tab-analytics" class="tab-panel">
+      <div class="charts-grid">
+        <div class="card"><div class="card-head"><h2>توزيع المصروفات (G)</h2></div><div class="chart-box"><canvas id="expenseChart"></canvas></div></div>
+        <div class="card"><div class="card-head"><h2>التحصيل مقابل المصروفات</h2></div><div class="chart-box"><canvas id="compareChart"></canvas></div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>تفصيل البنود والنسب</h2></div>
+        <div class="table-wrap"><table><thead><tr><th>البند / التصنيف</th><th>الإجمالي</th><th>النسبة</th></tr></thead><tbody id="analyticsTableBody"></tbody></table></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- Project Modal (رابط واحد فقط) -->
+<div class="modal-bg" id="projectModal">
+  <div class="modal" style="max-width:460px;">
+    <div class="card-head">
+      <h2 id="projectModalTitle">🏗️ مشروع جديد</h2>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('projectModal')">✖</button>
     </div>
-  </main>
-
-  <div class="modal-bg" id="projModal">
-    <form class="modal" onsubmit="submitProject(event)">
-      <h3 id="pmTitle" style="margin:0;">مشروع جديد</h3>
-      <input type="text" id="pmName" placeholder="اسم المشروع (مثال: السنترال)" required />
-      <input type="text" id="pmLoc" placeholder="المكان" />
-      <input type="url" id="pmSheetUrl" placeholder="لينك جدول بيانات المشروع (Google Sheet URL)" />
-      <input type="url" id="pmWorkerUrl" placeholder="لينك شيت/تقرير العمال (اختياري)" />
-      <div style="display:flex;gap:8px;justify-content:flex-end;">
-        <button type="button" class="btn btn-outline" onclick="closeProjModal()">إلغاء</button>
-        <button type="submit" class="btn btn-primary">حفظ</button>
+    <form onsubmit="submitProjectForm(event)">
+      <div class="field" style="margin-bottom:12px;"><label>اسم المشروع</label><input type="text" id="pmName" placeholder="مثال: السنترال" required /></div>
+      <div class="field" style="margin-bottom:12px;"><label>المكان</label><input type="text" id="pmLocation" placeholder="مثال: دمياط الجديدة" /></div>
+      <div class="field" style="margin-bottom:16px;"><label>رابط شيت المشروع (Google Sheet URL — اختياري)</label><input type="url" id="pmSheetUrl" placeholder="https://docs.google.com/spreadsheets/d/..." /></div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('projectModal')">إلغاء</button>
+        <button type="submit" class="btn btn-primary" id="projectModalSubmit">💾 حفظ</button>
       </div>
     </form>
   </div>
+</div>
 
-  <script>
-    const MASTER_API_URL = 'https://script.google.com/macros/s/AKfycbw8bE_H2F7zKXP6zxK1Y05QedrRELPp7K8Gi3c-fHJ_U69WiXEgZ4TrOlXIPcsoifE/exec';
-    const EXP_CATS = ['مصاريف إدارية','أعمال ميدانية','طلبات سباكة','طلبات كهرباء','يوميات','دفعات مقاولين','مستخلصات','عهد ومهمات','مشتريات وخامات','مصروفات هندسية','تراخيص ورسوم','نقل وانتقالات','أخرى'];
-    const INC_CATS = ['تحصيلات عملاء','دفعة مقدمة','مستخلص جاري','إيرادات أخرى'];
-    const SESSION_KEY = 'amr_master_session_v1';
-    const CACHE_KEY = 'amr_master_cache_v1';
+<!-- Edit Transaction Modal -->
+<div class="modal-bg" id="editTxModal">
+  <div class="modal" style="max-width:560px;">
+    <div class="card-head"><h2>✏️ تعديل الحركة</h2><button class="btn btn-outline btn-sm" onclick="closeModal('editTxModal')">✖</button></div>
+    <form onsubmit="submitEditTransaction(event)">
+      <input type="hidden" id="editTxId" />
+      <div class="form-grid">
+        <div class="field"><label>النوع</label><select id="editTxType" onchange="onEditTxTypeChange()"><option value="expense">مصروف</option><option value="income">تحصيل</option></select></div>
+        <div class="field"><label>التاريخ</label><input type="date" id="editTxDate" required /></div>
+        <div class="field"><label>المبلغ</label><input type="number" id="editTxAmount" min="1" step="any" required /></div>
+        <div class="field"><label>التصنيف</label><select id="editTxCategory"></select></div>
+        <div class="field"><label>طريقة الدفع</label><select id="editTxMethod"><option>كاش</option><option>إنستاباي</option><option>فودافون كاش</option><option>تحويل بنكي</option><option>شيك</option></select></div>
+        <div class="field"><label>الرقم / المرجع</label><input type="text" id="editTxRef" /></div>
+        <div class="field full"><label>البيان</label><input type="text" id="editTxNote" required /></div>
+      </div>
+      <div style="margin-top:16px; display:flex; gap:8px; justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('editTxModal')">إلغاء</button>
+        <button type="submit" class="btn btn-primary">💾 حفظ التعديل</button>
+      </div>
+    </form>
+  </div>
+</div>
 
-    let pinDigits = '', verifiedPin = '', projects = [], ledger = [], currentPid = '', mode = 'create', c1 = null, c2 = null;
+<!-- Add Contractor Modal -->
+<div class="modal-bg" id="addContractorModal">
+  <div class="modal" style="max-width:480px;">
+    <div class="card-head"><h2>➕ إضافة مقاول</h2><button class="btn btn-outline btn-sm" onclick="closeModal('addContractorModal')">✖</button></div>
+    <form onsubmit="saveContractor(event)">
+      <div class="field" style="margin-bottom:12px;"><label>اسم المقاول</label><input type="text" id="cName" required /></div>
+      <div class="field" style="margin-bottom:12px;"><label>التخصص</label><input type="text" id="cRole" required /></div>
+      <div class="field" style="margin-bottom:12px;"><label>الهاتف</label><input type="text" id="cPhone" /></div>
+      <div class="field" style="margin-bottom:16px;"><label>إجمالي الاتفاق</label><input type="number" id="cBudget" min="0" step="any" /></div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;"><button type="submit" class="btn btn-primary">💾 حفظ</button></div>
+    </form>
+  </div>
+</div>
 
-    function renderDots() {
-      document.querySelectorAll('#pinDots .pin-dot').forEach((d,i) => d.classList.toggle('filled', i < pinDigits.length));
+<!-- Contractor Profile Modal -->
+<div class="modal-bg" id="contractorModal">
+  <div class="modal">
+    <div class="card-head">
+      <div><h2 id="cmName"></h2><span class="c-tag" id="cmRole"></span><span id="cmPhone" style="font-size:.84rem;color:var(--muted);margin-right:8px;"></span></div>
+      <div style="display:flex;gap:8px;"><button class="btn btn-danger btn-sm edit-only" onclick="deleteCurrentContractor()">🗑️ حذف</button><button class="btn btn-outline btn-sm" onclick="closeModal('contractorModal')">✖</button></div>
+    </div>
+    <div class="kpis" style="grid-template-columns:repeat(3,1fr);">
+      <div class="kpi exp"><div class="k-label">المصروف له</div><div class="k-val" id="cmPaid" style="font-size:1.3rem;">0</div></div>
+      <div class="kpi bal"><div class="k-label">الاتفاق</div><div class="k-val" id="cmBudget" style="font-size:1.3rem;">0</div></div>
+      <div class="kpi inc"><div class="k-label">المتبقي</div><div class="k-val" id="cmRem" style="font-size:1.3rem;">0</div></div>
+    </div>
+    <form class="edit-only" onsubmit="saveContractorPayment(event)" style="background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px;">
+      <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;">
+        <input type="number" id="cpAmount" placeholder="المبلغ" min="1" step="any" required />
+        <input type="date" id="cpDate" required />
+        <select id="cpMethod"><option>كاش</option><option>إنستاباي</option><option>فودافون كاش</option><option>تحويل بنكي</option><option>شيك</option></select>
+        <input type="text" id="cpRef" placeholder="رقم السند" />
+        <input type="text" id="cpNote" class="full" placeholder="البيان" required />
+      </div>
+      <button type="submit" class="btn btn-success btn-sm" style="margin-top:10px;">✅ حفظ الدفعة</button>
+    </form>
+    <div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>المبلغ</th><th>الطريقة</th><th>السند</th><th>البيان</th></tr></thead><tbody id="cmPaymentsBody"></tbody></table></div>
+  </div>
+</div>
+
+<script>
+  const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbw8bE_H2F7zKXP6zxK1Y05QedrRELPp7K8Gi3c-fHJ_U69WiXEgZ4TrOlXIPcsoifE/exec';
+  const CACHE_KEY = 'amr_zidan_live_v2';
+  const SESSION_KEY = 'amr_zidan_pin_session_v1';
+  const EXPENSE_CATS = ['مصاريف إدارية','أعمال ميدانية','طلبات سباكة','طلبات كهرباء','يوميات','دفعات مقاولين','مستخلصات','عهد ومهمات','مشتريات وخامات','مصروفات هندسية','تراخيص ورسوم','نقل وانتقالات','أخرى'];
+  const INCOME_CATS = ['تحصيلات عملاء','دفعة مقدمة','مستخلص جاري','إيرادات أخرى'];
+
+  let pinDigits = '', verifiedPin = '', projectModalMode = 'create', activeContractorId = null, chartExp = null, chartCmp = null;
+  let state = { currentProjectId: null, projects: [], dark: false, reviewMode: false };
+
+  function uid(p='id'){ return p+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,7); }
+  function fmt(n){ return Number(n||0).toLocaleString('en-US'); }
+  function showToast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2400); }
+  function setSyncPill(t){ document.getElementById('syncStatus').textContent=t; }
+  function saveLocal(){ localStorage.setItem(CACHE_KEY, JSON.stringify(state)); }
+  function getProject(){ return state.projects.find(p=>p.id===state.currentProjectId) || state.projects[0]; }
+  function openModal(id){ document.getElementById(id).classList.add('open'); }
+  function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+  function addQuickAmount(id,v){ const el=document.getElementById(id); el.value=(parseFloat(el.value)||0)+v; }
+
+  function savePinSession(pin){ localStorage.setItem(SESSION_KEY, JSON.stringify({ pin, expiresAt: Date.now()+3600000 })); }
+  function getValidPinSession(){ try{ const r=JSON.parse(localStorage.getItem(SESSION_KEY)||'null'); if(r&&r.pin&&r.expiresAt>Date.now()) return String(r.pin); }catch(e){} return ''; }
+  function clearPin(){ pinDigits=''; renderPinDots(); }
+  function backspacePin(){ pinDigits=pinDigits.slice(0,-1); renderPinDots(); }
+  function renderPinDots(mode=''){ document.querySelectorAll('#pinDots .pin-dot').forEach((d,i)=>{ d.className='pin-dot'; if(mode==='success') d.classList.add('success'); else if(i<pinDigits.length) d.classList.add('filled'); }); }
+
+  async function pressPin(d){
+    if(pinDigits.length>=4) return;
+    pinDigits+=d; renderPinDots();
+    if(pinDigits.length===4){
+      const cand=pinDigits;
+      const ok=await verifyPinWithServer(cand);
+      if(ok){ verifiedPin=cand; savePinSession(cand); renderPinDots('success'); setTimeout(()=>{ document.getElementById('lockScreen').classList.add('unlocked'); document.body.classList.remove('locked-body'); positionIndicator(document.querySelector('.tab-btn.active')); syncFromSheet(false); },180); }
+      else{ document.getElementById('pinError').textContent='الرمز غير صحيح'; document.getElementById('lockCard').classList.add('shake'); setTimeout(()=>{ document.getElementById('lockCard').classList.remove('shake'); clearPin(); },360); }
     }
-    async function pressPin(d) {
-      if (pinDigits.length >= 4) return;
-      pinDigits += d; renderDots();
-      if (pinDigits.length === 4) {
-        const res = await fetch(`${MASTER_API_URL}?pin=${encodeURIComponent(pinDigits)}`);
-        const j = await res.json().catch(()=>({}));
-        if (j.ok) {
-          verifiedPin = pinDigits;
-          localStorage.setItem(SESSION_KEY, JSON.stringify({ pin: verifiedPin, exp: Date.now() + 3600000 }));
-          applyData(j.projects || [], j.ledger || []);
-          document.getElementById('lockScreen').classList.add('unlocked');
-          document.body.classList.remove('locked-body');
-        } else {
-          document.getElementById('pinMsg').textContent = 'الرمز غير صحيح';
-          pinDigits = ''; renderDots();
-        }
+  }
+  function lockApp(){ localStorage.removeItem(SESSION_KEY); verifiedPin=''; clearPin(); document.getElementById('lockScreen').classList.remove('unlocked'); document.body.classList.add('locked-body'); }
+
+  function parseSheetId(url){ const m=String(url||'').match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/); return m?m[1]:''; }
+
+  // قراءة شيت المشروع مباشرة من الصف 5 (A: مرجع, B: بيان, C: دائن/تحصيل, D: مدين/مصروف, E: رصيد, F: تاريخ, G: تصنيف)
+  async function fetchProjectSheetRows(sheetUrl, projectId){
+    const sid=parseSheetId(sheetUrl);
+    if(!sid) return null;
+    try{
+      const url=`https://docs.google.com/spreadsheets/d/${sid}/gviz/tq?tqx=out:json&range=A5:G1000`;
+      const res=await fetch(url);
+      const txt=await res.text();
+      const json=JSON.parse(txt.substring(txt.indexOf('{'), txt.lastIndexOf('}')+1));
+      const cols=json.table.rows || [];
+      const out=[];
+      cols.forEach((r, idx)=>{
+        const c=r.c||[];
+        const ref=c[0]&&c[0].v!=null?String(c[0].v):String(idx+1);
+        const note=c[1]&&c[1].v!=null?String(c[1].v).trim():'';
+        const credit=c[2]&&c[2].v!=null?Number(c[2].v)||0:0;
+        const debit=c[3]&&c[3].v!=null?Number(c[3].v)||0:0;
+        const dateVal=c[5]?(c[5].f||String(c[5].v||'')):'';
+        const cat=c[6]&&c[6].v!=null?String(c[6].v).trim():'أخرى';
+        if(!note && !credit && !debit) return;
+        const isInc=credit>0 && debit===0;
+        out.push({ id:`sh_${sid}_${idx+5}`, projectId, type:isInc?'income':'expense', date:dateVal, amount:isInc?credit:debit, category:isInc?'تحصيلات عملاء':cat, method:'كاش', ref, note:note||'حركة' });
+      });
+      return out;
+    }catch(e){ return null; }
+  }
+
+  async function verifyPinWithServer(pin){
+    try{
+      const res=await fetch(`${SHEET_API_URL}?pin=${encodeURIComponent(pin)}`);
+      const j=await res.json();
+      if(j&&j.ok){ applySheetPayload(j); return true; }
+      return false;
+    }catch(e){ return false; }
+  }
+
+  function applySheetPayload(j){
+    if(Array.isArray(j.projects) && Array.isArray(j.ledger)){
+      const map=new Map();
+      j.projects.forEach(p=>{
+        const pid=p.projectId||p.id;
+        if(!pid) return;
+        map.set(pid, { id:pid, name:p.name||'مشروع', location:p.location||'', sheetUrl:p.sheetUrl||'', contractors:[], transactions:[] });
+      });
+      j.ledger.forEach(t=>{
+        const pid=t.projectId;
+        if(!map.has(pid)) map.set(pid, { id:pid, name:t.projectName||'مشروع', location:'', sheetUrl:'', contractors:[], transactions:[] });
+        map.get(pid).transactions.push(t);
+      });
+      if(map.size){
+        const arr=Array.from(map.values());
+        state.projects=arr;
+        if(!map.has(state.currentProjectId)) state.currentProjectId=arr[0].id;
+      }
+    } else if(Array.isArray(j.records)){
+      const map=new Map();
+      j.records.forEach(r=>{
+        const pid=r.projectId||(r.data&&r.data.projectId);
+        if(!pid) return;
+        if(!map.has(pid)) map.set(pid, { id:pid, name:r.projectName||'مشروع', location:'', sheetUrl:'', contractors:[], transactions:[] });
+        const p=map.get(pid);
+        if(r.recordType==='project'&&r.data){ p.name=r.data.name||p.name; p.location=r.data.location||''; p.sheetUrl=r.data.sheetUrl||''; }
+        else if(r.recordType==='contractor'&&r.data) p.contractors.push(r.data);
+        else if(r.recordType==='transaction'&&r.data) p.transactions.push(r.data);
+      });
+      if(map.size){
+        const arr=Array.from(map.values());
+        state.projects=arr;
+        if(!map.has(state.currentProjectId)) state.currentProjectId=arr[0].id;
       }
     }
-    function lockApp() { verifiedPin=''; pinDigits=''; renderDots(); localStorage.removeItem(SESSION_KEY); document.getElementById('lockScreen').classList.remove('unlocked'); document.body.classList.add('locked-body'); }
-    function toggleTheme() { document.body.classList.toggle('dark'); renderCharts(); }
-    function openTab(id, btn) {
-      document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
-      document.getElementById('tab-'+id).classList.add('active');
-      if (btn) btn.classList.add('active');
-      if (id==='analytics') renderCharts();
-    }
-    function fillCats() {
-      const t = document.getElementById('txType').value;
-      document.getElementById('txCat').innerHTML = (t==='income'?INC_CATS:EXP_CATS).map(c=>`<option value="${c}">${c}</option>`).join('');
-    }
-    function applyData(pList, lList) {
-      projects = pList.length ? pList : [{ projectId:'proj_central', name:'السنترال', location:'', sheetUrl:'', scriptUrl:'' }];
-      ledger = lList;
-      if (!currentPid || !projects.some(p=>p.projectId===currentPid)) currentPid = projects[0].projectId;
-      localStorage.setItem(CACHE_KEY, JSON.stringify({ projects, ledger, currentPid }));
-      renderAll();
-    }
-    async function syncFromSheet(notify) {
-      if (!verifiedPin) return;
-      document.getElementById('syncStatus').textContent = 'جوجل شيت: جارٍ المزامنة...';
-      const res = await fetch(`${MASTER_API_URL}?pin=${encodeURIComponent(verifiedPin)}`);
-      const j = await res.json().catch(()=>({}));
-      if (j.ok) {
-        applyData(j.projects || [], j.ledger || []);
-        document.getElementById('syncStatus').textContent = 'جوجل شيت: متصل';
-        if (notify) alert('تمت المزامنة');
+    saveLocal(); renderAll();
+  }
+
+  async function syncFromSheet(notify=false){
+    const pin=verifiedPin||getValidPinSession();
+    if(!pin) return lockApp();
+    setSyncPill('جوجل شيت: جارٍ المزامنة...');
+    try{
+      const res=await fetch(`${SHEET_API_URL}?pin=${encodeURIComponent(pin)}`);
+      const j=await res.json();
+      if(j&&j.ok) applySheetPayload(j);
+      const cur=getProject();
+      if(cur && cur.sheetUrl){
+        const rows=await fetchProjectSheetRows(cur.sheetUrl, cur.id);
+        if(rows && rows.length) cur.transactions=rows;
       }
+      saveLocal(); renderAll();
+      setSyncPill('جوجل شيت: متصل');
+      if(notify) showToast('تمت المزامنة');
+    }catch(e){ setSyncPill('جوجل شيت: غير متصل'); }
+  }
+
+  function openProjectModal(mode){
+    projectModalMode=mode;
+    const p=getProject();
+    document.getElementById('projectModalTitle').textContent=mode==='create'?'🏗️ مشروع جديد':'✏️ تعديل المشروع';
+    document.getElementById('pmName').value=mode==='edit'||mode==='rename'?p.name:'';
+    document.getElementById('pmLocation').value=mode==='edit'||mode==='rename'?p.location||'':'';
+    document.getElementById('pmSheetUrl').value=mode==='edit'||mode==='rename'?p.sheetUrl||'':'';
+    openModal('projectModal');
+  }
+
+  async function submitProjectForm(e){
+    e.preventDefault();
+    const name=document.getElementById('pmName').value.trim();
+    const location=document.getElementById('pmLocation').value.trim();
+    const sheetUrl=document.getElementById('pmSheetUrl').value.trim();
+    let proj;
+    if(projectModalMode==='create'){
+      proj={ id:uid('proj'), name, location, sheetUrl, contractors:[], transactions:[] };
+      state.projects.push(proj);
+      state.currentProjectId=proj.id;
+    } else {
+      proj=getProject(); proj.name=name; proj.location=location; proj.sheetUrl=sheetUrl;
     }
-    function openProjectModal(m) {
-      mode = m;
-      const cur = projects.find(p=>p.projectId===currentPid);
-      document.getElementById('pmTitle').textContent = m==='create'?'مشروع جديد':'تعديل بيانات المشروع';
-      document.getElementById('pmName').value = m==='edit'&&cur?cur.name:'';
-      document.getElementById('pmLoc').value = m==='edit'&&cur?cur.location||'':'';
-      document.getElementById('pmSheetUrl').value = m==='edit'&&cur?cur.sheetUrl||'':'';
-      document.getElementById('pmWorkerUrl').value = m==='edit'&&cur?cur.scriptUrl||'':'';
-      document.getElementById('projModal').classList.add('open');
+    if(sheetUrl){
+      const rows=await fetchProjectSheetRows(sheetUrl, proj.id);
+      if(rows && rows.length) proj.transactions=rows;
     }
-    function closeProjModal() { document.getElementById('projModal').classList.remove('open'); }
-    async function submitProject(e) {
-      e.preventDefault();
-      const cur = projects.find(p=>p.projectId===currentPid);
-      const proj = {
-        projectId: mode==='edit'&&cur ? cur.projectId : 'proj_'+Date.now(),
-        name: document.getElementById('pmName').value.trim(),
-        location: document.getElementById('pmLoc').value.trim(),
-        sheetUrl: document.getElementById('pmSheetUrl').value.trim(),
-        scriptUrl: document.getElementById('pmWorkerUrl').value.trim()
-      };
-      if (mode==='edit') projects = projects.map(p=>p.projectId===proj.projectId?proj:p);
-      else projects.push(proj);
-      currentPid = proj.projectId;
-      closeProjModal(); renderAll();
-      await fetch(MASTER_API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({ pin:verifiedPin, action:'upsert_project', project:proj }) });
-    }
-    async function deleteProject() {
-      if (projects.length <= 1 || !confirm('حذف المشروع؟')) return;
-      const old = currentPid;
-      projects = projects.filter(p=>p.projectId!==old);
-      currentPid = projects[0].projectId;
-      renderAll();
-      await fetch(MASTER_API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({ pin:verifiedPin, action:'delete_project', projectId:old }) });
-    }
-    function switchProject(id) { currentPid = id; renderAll(); }
-    async function saveTx(e) {
-      e.preventDefault();
-      const p = projects.find(x=>x.projectId===currentPid) || { projectId:currentPid, name:'السنترال' };
-      const tx = { id:'tx_'+Date.now(), projectId:p.projectId, projectName:p.name, type:document.getElementById('txType').value, date:document.getElementById('txDate').value, amount:Number(document.getElementById('txAmount').value), category:document.getElementById('txCat').value, method:document.getElementById('txMethod').value, ref:document.getElementById('txRef').value.trim(), note:document.getElementById('txNote').value.trim() };
-      ledger.unshift(tx); renderAll(); openTab('ledger');
-      await fetch(MASTER_API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({ pin:verifiedPin, action:'upsert_tx', tx }) });
-      e.target.reset(); document.getElementById('txDate').value = new Date().toISOString().split('T')[0]; fillCats();
-    }
-    async function delTx(id) {
-      if (!confirm('حذف الحركة؟')) return;
-      ledger = ledger.filter(t=>t.id!==id); renderAll();
-      await fetch(MASTER_API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({ pin:verifiedPin, action:'delete_tx', id }) });
-    }
-    function renderAll() {
-      document.getElementById('projectSelect').innerHTML = projects.map(p=>`<option value="${p.projectId}" ${p.projectId===currentPid?'selected':''}>${p.name}</option>`).join('');
-      const cur = projects.find(p=>p.projectId===currentPid);
-      document.getElementById('projectMeta').textContent = cur ? `${cur.location||''} ${cur.sheetUrl?'• شيت مربوط':''}` : '';
-      const rows = ledger.filter(t=>String(t.projectId)===String(currentPid));
-      const inc = rows.filter(t=>t.type==='income').reduce((s,t)=>s+Number(t.amount||0),0);
-      const exp = rows.filter(t=>t.type!=='income').reduce((s,t)=>s+Number(t.amount||0),0);
-      const con = rows.filter(t=>t.category==='دفعات مقاولين').reduce((s,t)=>s+Number(t.amount||0),0);
-      document.getElementById('kpiInc').textContent = inc.toLocaleString('en-US');
-      document.getElementById('kpiExp').textContent = exp.toLocaleString('en-US');
-      document.getElementById('kpiBal').textContent = (inc-exp).toLocaleString('en-US');
-      document.getElementById('kpiCon').textContent = con.toLocaleString('en-US');
-      document.getElementById('recentBody').innerHTML = rows.slice(0,6).map(t=>`<tr><td>${t.date||''}</td><td>${t.note||''}</td><td>${t.category||''}</td><td>${t.method||''}</td><td>${t.type==='income'?'تحصيل':'مصروف'}</td><td>${Number(t.amount||0).toLocaleString('en-US')}</td></tr>`).join('');
-      let run = 0;
-      const asc = [...rows].sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))).map((t,i)=>{ run += t.type==='income'?Number(t.amount||0):-Number(t.amount||0); return {...t, seq:i+1, run}; }).reverse();
-      document.getElementById('ledgerBody').innerHTML = asc.map(t=>`<tr><td>${t.seq}</td><td>${t.date||''}</td><td>${t.note||''}</td><td>${t.category||''}</td><td>${t.method||''}</td><td>${t.type==='income'?Number(t.amount||0).toLocaleString('en-US'):'-'}</td><td>${t.type!=='income'?Number(t.amount||0).toLocaleString('en-US'):'-'}</td><td>${run.toLocaleString('en-US')}</td><td><button class="btn btn-danger btn-sm" onclick="delTx('${t.id}')">حذف</button></td></tr>`).join('');
-      renderCharts();
-    }
-    function renderCharts() {
-      const rows = ledger.filter(t=>String(t.projectId)===String(currentPid));
-      const map = {}; let inc=0, exp=0;
-      rows.forEach(t=>{ if(t.type==='income') inc+=Number(t.amount||0); else { exp+=Number(t.amount||0); map[t.category||'أخرى']=(map[t.category||'أخرى']||0)+Number(t.amount||0); } });
-      if(c1) c1.destroy(); if(c2) c2.destroy();
-      c1 = new Chart(document.getElementById('expChart'), { type:'doughnut', data:{ labels:Object.keys(map).length?Object.keys(map):['لا يوجد'], datasets:[{ data:Object.keys(map).length?Object.values(map):[1], backgroundColor:['#0f294a','#1d4ed8','#0284c7','#b45309','#047857'] }] }, options:{ responsive:true, maintainAspectRatio:false, animation:false } });
-      c2 = new Chart(document.getElementById('cmpChart'), { type:'bar', data:{ labels:['تحصيل','مصروفات','صافي'], datasets:[{ data:[inc,exp,inc-exp], backgroundColor:['#1d4ed8','#0f294a','#2563eb'] }] }, options:{ responsive:true, maintainAspectRatio:false, animation:false, plugins:{legend:{display:false}} } });
-    }
-    function printReport() {
-      renderCharts();
-      const cur = projects.find(p=>p.projectId===currentPid) || { name:'السنترال' };
-      const rows = ledger.filter(t=>String(t.projectId)===String(currentPid));
-      const inc = rows.filter(t=>t.type==='income').reduce((s,t)=>s+Number(t.amount||0),0);
-      const exp = rows.filter(t=>t.type!=='income').reduce((s,t)=>s+Number(t.amount||0),0);
-      const i1 = document.getElementById('expChart').toDataURL('image/png');
-      const i2 = document.getElementById('cmpChart').toDataURL('image/png');
-      document.getElementById('printSheet').innerHTML = `
-        <div class="pr-banner"><div><h2 style="margin:0;">م. عمرو زيدان • ${cur.name}</h2><div>${cur.location||''}</div></div><div>${new Date().toLocaleDateString('ar-EG')}</div></div>
-        <div class="pr-grid"><div class="pr-card"><div>التحصيل</div><div>${inc.toLocaleString('en-US')}</div></div><div class="pr-card"><div>المصروفات</div><div>${exp.toLocaleString('en-US')}</div></div><div class="pr-card"><div>الصافي</div><div>${(inc-exp).toLocaleString('en-US')}</div></div></div>
-        <div class="pr-charts"><img src="${i1}" /><img src="${i2}" /></div>
-        <table><thead><tr><th>التاريخ</th><th>البيان</th><th>التصنيف</th><th>الطريقة</th><th>النوع</th><th>المبلغ</th></tr></thead><tbody>${rows.map(t=>`<tr><td>${t.date||''}</td><td>${t.note||''}</td><td>${t.category||''}</td><td>${t.method||''}</td><td>${t.type==='income'?'تحصيل':'مصروف'}</td><td>${Number(t.amount||0).toLocaleString('en-US')}</td></tr>`).join('')}</tbody></table>`;
-      setTimeout(()=>window.print(), 100);
-    }
-    document.getElementById('txDate').value = new Date().toISOString().split('T')[0];
-    fillCats();
-    setInterval(()=>{ if(verifiedPin) syncFromSheet(false); }, 3600000);
-    const s = localStorage.getItem(SESSION_KEY);
-    if (s) { try { const p=JSON.parse(s); if(p.exp>Date.now()&&p.pin){ verifiedPin=p.pin; const c=JSON.parse(localStorage.getItem(CACHE_KEY)||'{}'); applyData(c.projects||[], c.ledger||[]); document.getElementById('lockScreen').classList.add('unlocked'); document.body.classList.remove('locked-body'); syncFromSheet(false); } } catch(e){} }
-  </script>
+    closeModal('projectModal');
+    saveLocal(); renderAll();
+    const pin=verifiedPin||getValidPinSession();
+    fetch(SHEET_API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({ pin, action:'upsert_project', project:{ projectId:proj.id, name:proj.name, location:proj.location, sheetUrl:proj.sheetUrl } }) }).catch(()=>{});
+    showToast('تم حفظ المشروع');
+  }
+
+  function switchProject(id){ state.currentProjectId=id; saveLocal(); syncFromSheet(false); }
+  async function deleteProject(){ if(state.projects.length<=1||!confirm('حذف المشروع؟')) return; const old=getProject(); state.projects=state.projects.filter(p=>p.id!==old.id); state.currentProjectId=state.projects[0].id; saveLocal(); renderAll(); }
+
+  function onTxTypeChange(){ const t=document.getElementById('txType').value; document.getElementById('txCategory').innerHTML=(t==='income'?INCOME_CATS:EXP_CATS).map(c=>`<option value="${c}">${c}</option>`).join(''); onCategoryChange(); }
+  function onCategoryChange(){ const cat=document.getElementById('txCategory').value; const w=document.getElementById('txContractorWrap'); const p=getProject(); if(cat==='دفعات مقاولين'){ w.style.display='flex'; document.getElementById('txContractor').innerHTML=(p.contractors||[]).map(c=>`<option value="${c.id}">${c.name}</option>`).join(''); } else w.style.display='none'; }
+
+  async function saveTransaction(e){
+    e.preventDefault();
+    const p=getProject();
+    const type=document.getElementById('txType').value;
+    const category=document.getElementById('txCategory').value;
+    const tx={ id:uid('tx'), projectId:p.id, projectName:p.name, type, date:document.getElementById('txDate').value, amount:parseFloat(document.getElementById('txAmount').value), category, contractorId:category==='دفعات مقاولين'?document.getElementById('txContractor').value:null, method:document.getElementById('txMethod').value, ref:document.getElementById('txRef').value.trim(), note:document.getElementById('txNote').value.trim() };
+    p.transactions.push(tx);
+    e.target.reset(); document.getElementById('txDate').value=new Date().toISOString().split('T')[0]; onTxTypeChange();
+    saveLocal(); renderAll(); openTabByName('ledger');
+    const pin=verifiedPin||getValidPinSession();
+    fetch(SHEET_API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({ pin, action:'upsert_tx', tx }) }).catch(()=>{});
+    showToast('تم حفظ الحركة');
+  }
+
+  function openEditTransaction(id){
+    const tx=getProject().transactions.find(t=>t.id===id); if(!tx) return;
+    document.getElementById('editTxId').value=tx.id;
+    document.getElementById('editTxType').value=tx.type;
+    onEditTxTypeChange(tx.category);
+    document.getElementById('editTxDate').value=tx.date;
+    document.getElementById('editTxAmount').value=tx.amount;
+    document.getElementById('editTxMethod').value=tx.method||'كاش';
+    document.getElementById('editTxRef').value=tx.ref||'';
+    document.getElementById('editTxNote').value=tx.note||'';
+    openModal('editTxModal');
+  }
+  function onEditTxTypeChange(selCat=null){ const t=document.getElementById('editTxType').value; const cats=t==='income'?INCOME_CATS:EXP_CATS; const s=document.getElementById('editTxCategory'); s.innerHTML=cats.map(c=>`<option value="${c}">${c}</option>`).join(''); if(selCat&&cats.includes(selCat)) s.value=selCat; }
+  function submitEditTransaction(e){
+    e.preventDefault(); const p=getProject(); const id=document.getElementById('editTxId').value; const i=p.transactions.findIndex(t=>t.id===id); if(i===-1) return;
+    p.transactions[i]={ ...p.transactions[i], type:document.getElementById('editTxType').value, date:document.getElementById('editTxDate').value, amount:parseFloat(document.getElementById('editTxAmount').value), category:document.getElementById('editTxCategory').value, method:document.getElementById('editTxMethod').value, ref:document.getElementById('editTxRef').value.trim(), note:document.getElementById('editTxNote').value.trim() };
+    closeModal('editTxModal'); saveLocal(); renderAll(); showToast('تم التعديل');
+  }
+  function deleteTransaction(id){ if(!confirm('حذف الحركة؟')) return; const p=getProject(); p.transactions=p.transactions.filter(t=>t.id!==id); saveLocal(); renderAll(); }
+
+  function saveContractor(e){ e.preventDefault(); const p=getProject(); p.contractors.push({ id:uid('con'), name:document.getElementById('cName').value.trim(), role:document.getElementById('cRole').value.trim(), phone:document.getElementById('cPhone').value.trim(), budget:parseFloat(document.getElementById('cBudget').value)||0 }); e.target.reset(); closeModal('addContractorModal'); saveLocal(); renderAll(); }
+  function renderContractors(){ const p=getProject(); const g=document.getElementById('contractorsGrid'); const list=p.contractors||[]; if(!list.length){ g.innerHTML='<div class="empty full">لا يوجد مقاولون.</div>'; return; } g.innerHTML=list.map(c=>{ const pays=p.transactions.filter(t=>t.contractorId===c.id&&t.type==='expense'); const paid=pays.reduce((s,t)=>s+t.amount,0); const pct=c.budget>0?Math.min(100,Math.round(paid/c.budget*100)):0; return `<div class="c-card" onclick="openContractorDetail('${c.id}')"><div class="c-top"><div><h3 class="c-name">👷 ${c.name}</h3><div style="font-size:.8rem;color:var(--muted);">${c.phone||''}</div></div><span class="c-tag">${c.role}</span></div><div class="c-meta"><div>المصروف: <strong style="color:var(--rose);">${fmt(paid)}</strong></div><div>الدفعات: <strong>${pays.length}</strong></div></div>${c.budget>0?`<div class="prog"><div style="width:${pct}%"></div></div>`:''}</div>`; }).join(''); }
+  function openContractorDetail(id){ activeContractorId=id; const p=getProject(); const c=p.contractors.find(x=>x.id===id); if(!c) return; const pays=p.transactions.filter(t=>t.contractorId===id&&t.type==='expense'); const paid=pays.reduce((s,t)=>s+t.amount,0); document.getElementById('cmName').textContent='👷 '+c.name; document.getElementById('cmRole').textContent=c.role; document.getElementById('cmPhone').textContent=c.phone||''; document.getElementById('cmPaid').textContent=fmt(paid); document.getElementById('cmBudget').textContent=c.budget?fmt(c.budget):'-'; document.getElementById('cmRem').textContent=c.budget?fmt(c.budget-paid):'-'; document.getElementById('cmPaymentsBody').innerHTML=pays.map(t=>`<tr><td>${t.date}</td><td>${fmt(t.amount)}</td><td>${t.method||'كاش'}</td><td>${t.ref||'-'}</td><td>${t.note}</td></tr>`).join(''); document.getElementById('cpDate').value=new Date().toISOString().split('T')[0]; openModal('contractorModal'); }
+  function saveContractorPayment(e){ e.preventDefault(); const p=getProject(); const c=p.contractors.find(x=>x.id===activeContractorId); p.transactions.push({ id:uid('tx'), projectId:p.id, type:'expense', date:document.getElementById('cpDate').value, amount:parseFloat(document.getElementById('cpAmount').value), category:'دفعات مقاولين', contractorId:activeContractorId, method:document.getElementById('cpMethod').value, ref:document.getElementById('cpRef').value.trim(), note:`${c.name} - ${document.getElementById('cpNote').value.trim()}` }); e.target.reset(); saveLocal(); renderAll(); openContractorDetail(activeContractorId); }
+  function deleteCurrentContractor(){ const p=getProject(); p.contractors=p.contractors.filter(c=>c.id!==activeContractorId); closeModal('contractorModal'); saveLocal(); renderAll(); }
+
+  function positionIndicator(btn){ const ind=document.getElementById('tabIndicator'); if(!btn||!ind) return; ind.style.width=btn.offsetWidth+'px'; ind.style.left=btn.offsetLeft+'px'; }
+  function openTab(id,btn){ document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active')); document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active')); document.getElementById('tab-'+id).classList.add('active'); const t=btn||document.querySelector(`.tab-btn[data-tab="${id}"]`); if(t){ t.classList.add('active'); positionIndicator(t); } if(id==='analytics') renderAnalytics(); }
+  function openTabByName(id){ openTab(id,null); }
+  function toggleTheme(){ state.dark=!state.dark; document.body.classList.toggle('dark',state.dark); document.getElementById('themeBtn').textContent=state.dark?'☀️ نهاري':'🌙 ليلي'; saveLocal(); renderAnalytics(); }
+  function toggleReviewMode(){ state.reviewMode=!state.reviewMode; document.body.classList.toggle('review-mode',state.reviewMode); }
+
+  function renderAll(){
+    const p=getProject();
+    document.getElementById('projectSelect').innerHTML=state.projects.map(x=>`<option value="${x.id}" ${x.id===state.currentProjectId?'selected':''}>${x.name}</option>`).join('');
+    const loc=document.getElementById('projectLocationBadge');
+    if(p&&(p.location||p.sheetUrl)){ loc.textContent=`${p.location?'📍 '+p.location:''} ${p.sheetUrl?'• شيت مربوط':''}`; loc.style.display='inline-block'; } else loc.style.display='none';
+
+    const inc=p.transactions.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
+    const exp=p.transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
+    const con=p.transactions.filter(t=>t.type==='expense'&&t.category==='دفعات مقاولين').reduce((s,t)=>s+t.amount,0);
+    document.getElementById('kpiIncome').textContent=fmt(inc);
+    document.getElementById('kpiExpense').textContent=fmt(exp);
+    document.getElementById('kpiBalance').textContent=fmt(inc-exp);
+    document.getElementById('kpiContractors').textContent=fmt(con);
+    document.getElementById('kpiContractorsCount').textContent=`${(p.contractors||[]).length} مقاول`;
+
+    document.getElementById('recentTxBody').innerHTML=[...p.transactions].reverse().slice(0,6).map(t=>`<tr><td>${t.date}</td><td>${t.note}</td><td>${t.category}</td><td><span class="badge b-pay">${t.method||'كاش'}</span></td><td><span class="badge ${t.type==='income'?'b-in':'b-out'}">${t.type==='income'?'تحصيل':'مصروف'}</span></td><td style="font-weight:800;color:${t.type==='income'?'var(--emerald)':'var(--rose)'}">${fmt(t.amount)}</td></tr>`).join('') || `<tr><td colspan="6" class="empty">لا توجد حركات.</td></tr>`;
+
+    renderContractors();
+    renderLedger();
+    renderAnalytics();
+    buildPrintReport();
+    positionIndicator(document.querySelector('.tab-btn.active'));
+  }
+
+  function renderLedger(){
+    const p=getProject();
+    const q=document.getElementById('filterSearch').value.toLowerCase();
+    const ft=document.getElementById('filterType').value;
+    const fm=document.getElementById('filterMethod').value;
+    let run=0;
+    const rows=p.transactions.map(t=>{ run+=(t.type==='income'?t.amount:-t.amount); return {...t,run}; }).filter(t=>{
+      if(ft!=='all'&&t.type!==ft) return false;
+      if(fm!=='all'&&(t.method||'كاش')!==fm) return false;
+      if(q&&!`${t.note} ${t.category} ${t.ref||''}`.toLowerCase().includes(q)) return false;
+      return true;
+    }).reverse();
+    document.getElementById('ledgerBody').innerHTML=rows.map(t=>`<tr><td>${t.date}</td><td><strong>${t.note}</strong></td><td>${t.category}</td><td><span class="badge b-pay">${t.method||'كاش'}</span></td><td style="color:var(--emerald);font-weight:700;">${t.type==='income'?fmt(t.amount):'-'}</td><td style="color:var(--rose);font-weight:700;">${t.type==='expense'?fmt(t.amount):'-'}</td><td style="font-weight:800;">${fmt(t.run)}</td><td class="no-print edit-only"><div class="row-actions"><button class="btn btn-outline btn-sm" onclick="openEditTransaction('${t.id}')">تعديل</button><button class="btn btn-danger btn-sm" onclick="deleteTransaction('${t.id}')">حذف</button></div></td></tr>`).join('') || `<tr><td colspan="8" class="empty">لا توجد نتائج.</td></tr>`;
+  }
+
+  function renderAnalytics(){
+    const p=getProject(); const map={}; let totalExp=0,totalInc=0;
+    p.transactions.forEach(t=>{ if(t.type==='expense'){ map[t.category]=(map[t.category]||0)+t.amount; totalExp+=t.amount; } else totalInc+=t.amount; });
+    const labels=Object.keys(map), values=Object.values(map), txt=state.dark?'#f8fafc':'#0f172a';
+    document.getElementById('analyticsTableBody').innerHTML=labels.map((l,i)=>`<tr><td><strong>${l}</strong></td><td style="color:var(--rose);font-weight:800;">${fmt(values[i])}</td><td>${totalExp?Math.round(values[i]/totalExp*100):0}%</td></tr>`).join('') || `<tr><td colspan="3" class="empty">لا توجد بيانات.</td></tr>`;
+    if(chartExp) chartExp.destroy(); if(chartCmp) chartCmp.destroy();
+    chartExp=new Chart(document.getElementById('expenseChart'),{ type:'doughnut', data:{ labels:labels.length?labels:['لا يوجد'], datasets:[{ data:values.length?values:[1], backgroundColor:['#0f294a','#1d4ed8','#0284c7','#b45309','#047857','#4338ca'] }] }, options:{ responsive:true, maintainAspectRatio:false, animation:false, plugins:{legend:{position:'bottom',labels:{color:txt,font:{family:'Cairo'}}}} } });
+    chartCmp=new Chart(document.getElementById('compareChart'),{ type:'bar', data:{ labels:['التحصيل','المصروفات','الصافي'], datasets:[{ data:[totalInc,totalExp,totalInc-totalExp], backgroundColor:['#1d4ed8','#0f294a','#2563eb'], borderRadius:8 }] }, options:{ responsive:true, maintainAspectRatio:false, animation:false, plugins:{legend:{display:false}}, scales:{x:{ticks:{color:txt}},y:{ticks:{color:txt}}} } });
+  }
+
+  function buildPrintReport(){
+    const p=getProject();
+    const inc=p.transactions.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
+    const expList=p.transactions.filter(t=>t.type==='expense');
+    const exp=expList.reduce((s,t)=>s+t.amount,0);
+    const byCat={}; expList.forEach(t=>{ (byCat[t.category||'أخرى']=byCat[t.category||'أخرى']||[]).push(t); });
+    const c1=document.getElementById('expenseChart'), c2=document.getElementById('compareChart');
+    const i1=c1&&c1.width?c1.toDataURL('image/png'):'', i2=c2&&c2.width?c2.toDataURL('image/png'):'';
+    document.getElementById('printSheet').innerHTML=`
+      <div class="pr-banner"><div><h2 style="margin:0;">م. عمرو زيدان — ${p.name}</h2><div style="font-size:.85rem;">${p.location||''}</div></div><div>${new Date().toLocaleDateString('ar-EG')}</div></div>
+      <div class="pr-summary-grid">
+        <div class="pr-card"><div class="pr-stat-head">إجمالي التحصيل</div><div class="pr-stat-val">${fmt(inc)} جنيه</div></div>
+        <div class="pr-card"><div class="pr-stat-head">إجمالي المصروفات</div><div class="pr-stat-val">${fmt(exp)} جنيه</div></div>
+        <div class="pr-card"><div class="pr-stat-head">صافي الرصيد</div><div class="pr-stat-val">${fmt(inc-exp)} جنيه</div></div>
+      </div>
+      <div class="pr-charts-row">
+        <div class="pr-chart-box"><div class="pr-chart-title">توزيع المصروفات</div>${i1?`<img src="${i1}"/>`:''}</div>
+        <div class="pr-chart-box"><div class="pr-chart-title">التحصيل مقابل المصروفات</div>${i2?`<img src="${i2}"/>`:''}</div>
+      </div>
+      <h3 class="pr-section-title">كشف الحساب</h3>
+      <table><thead><tr><th>م</th><th>التاريخ</th><th>البيان</th><th>التصنيف</th><th>تحصيل</th><th>مصروف</th></tr></thead><tbody>${p.transactions.map((t,i)=>`<tr><td>${i+1}</td><td>${t.date}</td><td>${t.note}</td><td>${t.category}</td><td>${t.type==='income'?fmt(t.amount):'-'}</td><td>${t.type==='expense'?fmt(t.amount):'-'}</td></tr>`).join('')}</tbody></table>
+      <h3 class="pr-section-title">تفاصيل كل تصنيف</h3>
+      ${Object.entries(byCat).map(([cat,items])=>{ const tot=items.reduce((s,x)=>s+x.amount,0); return `<div class="pr-cat-heading"><span>${cat}</span><span>${fmt(tot)} جنيه</span></div><table><thead><tr><th>التاريخ</th><th>البيان</th><th>المبلغ</th></tr></thead><tbody>${items.map(x=>`<tr><td>${x.date}</td><td>${x.note}</td><td>${fmt(x.amount)}</td></tr>`).join('')}</tbody></table>`; }).join('')}`;
+  }
+
+  function printReport(){ renderAnalytics(); buildPrintReport(); setTimeout(()=>window.print(),120); }
+  function exportCSV(){ const p=getProject(); let csv='\uFEFFالتاريخ,النوع,التصنيف,الطريقة,البيان,المبلغ\n'; p.transactions.forEach(t=>csv+=`${t.date},${t.type},${t.category},${t.method||''},"${t.note}",${t.amount}\n`); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'})); a.download=`${p.name}.csv`; a.click(); }
+
+  (function init(){
+    const saved=localStorage.getItem(CACHE_KEY);
+    if(saved){ try{ state={...state,...JSON.parse(saved)}; }catch(e){} }
+    if(!state.projects||!state.projects.length){ const id=uid('proj'); state.projects=[{id,name:'السنترال',location:'',sheetUrl:'',contractors:[],transactions:[]}]; state.currentProjectId=id; }
+    if(state.dark){ document.body.classList.add('dark'); document.getElementById('themeBtn').textContent='☀️ نهاري'; }
+    document.getElementById('txDate').value=new Date().toISOString().split('T')[0];
+    onTxTypeChange();
+    renderAll();
+    const s=getValidPinSession();
+    if(s){ verifiedPin=s; renderPinDots('success'); document.getElementById('lockScreen').classList.add('unlocked'); document.body.classList.remove('locked-body'); syncFromSheet(false); }
+  })();
+</script>
 </body>
 </html>
