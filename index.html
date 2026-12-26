@@ -1,396 +1,588 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Face Gate v2.2.0</title>
-  <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>م. عمرو زيدان • حسابات المشروعات والمقاولين</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    html, body { width: 100%; height: 100%; background: #05070a; color: #f3f6fa; font-family: system-ui, -apple-system, sans-serif; overflow: hidden; }
-    video, canvas.overlay { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
-    canvas.overlay { pointer-events: none; z-index: 3; }
-    .hud { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; z-index: 5; gap: 12px; }
-    .badge { padding: 18px 34px; border-radius: 20px; font-size: clamp(28px, 6vw, 56px); font-weight: 800; letter-spacing: 2px; opacity: 0; transform: scale(0.92); transition: 0.2s ease; backdrop-filter: blur(10px); }
-    .badge.show { opacity: 1; transform: scale(1); }
-    .badge.ok { background: rgba(16, 185, 129, 0.92); color: #fff; }
-    .badge.no { background: rgba(239, 68, 68, 0.92); color: #fff; }
-    .hint { font-size: 14px; padding: 8px 14px; border-radius: 999px; background: rgba(0,0,0,0.65); color: #e2e8f0; opacity: 0; transition: 0.2s; }
-    .hint.show { opacity: 1; }
-    .status { position: fixed; top: 14px; left: 14px; max-width: 85vw; font-size: 12px; color: #fff; background: rgba(0,0,0,0.65); padding: 7px 12px; border-radius: 999px; z-index: 6; }
-    .corner-trigger { position: fixed; right: 0; bottom: 0; width: 92px; height: 92px; z-index: 20; }
-    .modal { position: fixed; inset: 0; background: rgba(5,7,10,0.96); z-index: 30; display: none; flex-direction: column; padding: 20px; overflow: auto; gap: 14px; }
-    .modal.open { display: flex; }
-    .card { background: #11161f; border: 1px solid #222c3d; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-    input, button { padding: 11px 12px; border-radius: 10px; border: 1px solid #2b374d; background: #0a0e14; color: #fff; font-size: 14px; }
-    button { background: #2563eb; border: none; font-weight: 700; cursor: pointer; }
-    button.danger { background: #dc2626; }
-    button.ghost { background: #1e293b; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .face-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: #0a0e14; border-radius: 10px; font-size: 13px; }
+    :root {
+      --bg: #eef2f6;
+      --grid-line: rgba(15, 23, 42, 0.045);
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #5b6b82;
+      --border: #dbe3ee;
+      --blue: #1d4ed8;
+      --copper: #b45309;
+      --copper-bg: #fef3c7;
+      --emerald: #047857;
+      --emerald-bg: #d1fae5;
+      --rose: #b91c1c;
+      --rose-bg: #fee2e2;
+      --radius: 18px;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    body.dark {
+      --bg: #090d16; --grid-line: rgba(148, 163, 184, 0.05); --surface: #111827; --surface-2: #0b1120;
+      --text: #f8fafc; --muted: #94a3b8; --border: #1e293b; --blue: #3b82f6; --copper: #f59e0b;
+      --copper-bg: rgba(245, 158, 11, 0.14); --emerald: #10b981; --emerald-bg: rgba(16, 185, 129, 0.14);
+      --rose: #f87171; --rose-bg: rgba(248, 113, 113, 0.14); --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; background-color: var(--bg);
+      background-image: linear-gradient(to right, var(--grid-line) 1px, transparent 1px), linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 28px 28px; color: var(--text); font-variant-numeric: tabular-nums; padding-bottom: 64px;
+    }
+    body.locked-body { overflow: hidden; height: 100vh; }
+
+    .lock-screen {
+      position: fixed; inset: 0; z-index: 500;
+      background: radial-gradient(circle at 50% 15%, rgba(37, 99, 235, 0.25), transparent 55%), linear-gradient(155deg, #070b14 0%, #0f172a 55%, #172554 100%);
+      color: #f8fafc; display: flex; align-items: center; justify-content: center; padding: 20px; transition: opacity 0.35s ease, visibility 0.35s;
+    }
+    .lock-screen.unlocked { opacity: 0; visibility: hidden; pointer-events: none; }
+    .lock-card { width: 100%; max-width: 360px; background: rgba(15, 23, 42, 0.82); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 28px; padding: 28px 24px; text-align: center; }
+    .pin-dots { display: flex; justify-content: center; gap: 14px; margin: 16px 0 10px; direction: ltr; }
+    .pin-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(148, 163, 184, 0.45); }
+    .pin-dot.filled { background: #3b82f6; border-color: #60a5fa; }
+    .pin-dot.success { background: #10b981; border-color: #34d399; }
+    .pin-error { min-height: 22px; font-size: 0.84rem; font-weight: 700; color: #f87171; margin-bottom: 10px; }
+    .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; direction: ltr; }
+    .key-btn { height: 60px; border-radius: 18px; border: 1px solid rgba(148, 163, 184, 0.18); background: rgba(30, 41, 59, 0.75); color: #f8fafc; font-size: 1.3rem; font-weight: 800; cursor: pointer; }
+
+    .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(90px); background: #0f172a; color: #fff; padding: 11px 22px; border-radius: 99px; font-size: 0.9rem; font-weight: 700; z-index: 200; opacity: 0; transition: 0.3s var(--spring); }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    .topbar { background: linear-gradient(135deg, #0b1324 0%, #172554 60%, #1e3a8a 100%); color: #fff; padding: 16px 20px; position: sticky; top: 0; z-index: 60; }
+    .topbar-inner { max-width: 1160px; margin: auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .brand-title { margin: 0; font-size: 1.3rem; font-weight: 800; }
+    .brand-sub { font-size: 0.8rem; color: #cbd5e1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .sync-pill { background: rgba(255,255,255,0.14); padding: 2px 10px; border-radius: 99px; font-size: 0.75rem; font-weight: 700; }
+    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .container { max-width: 1160px; margin: 18px auto 0; padding: 0 16px; }
+    .btn { border: none; border-radius: 12px; padding: 10px 15px; min-height: 40px; font-size: 0.88rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-glass { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+    .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .btn-copper { background: var(--copper); color: #fff; }
+    .btn-success { background: var(--emerald); color: #fff; }
+    .btn-danger { background: var(--rose-bg); color: var(--rose); }
+    .btn-sm { padding: 6px 10px; min-height: 34px; font-size: 0.8rem; border-radius: 9px; }
+
+    .project-bar { background: var(--surface); border: 1px solid var(--border); border-left: 5px solid var(--copper); border-radius: var(--radius); padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; box-shadow: var(--shadow); margin-bottom: 16px; }
+    .project-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex: 1; }
+    .project-meta-tag { background: var(--surface-2); border: 1px solid var(--border); padding: 4px 10px; border-radius: 99px; font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+
+    select, input { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 10px 13px; min-height: 42px; font-size: 0.92rem; outline: none; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
+    .kpi .k-label { font-size: 0.85rem; font-weight: 700; color: var(--muted); }
+    .kpi .k-val { font-size: 1.7rem; font-weight: 800; margin: 6px 0 2px; }
+    .kpi.inc .k-val { color: var(--emerald); } .kpi.exp .k-val { color: var(--rose); } .kpi.bal .k-val { color: var(--copper); } .kpi.con .k-val { color: var(--blue); }
+
+    .tabs-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 6px; display: flex; gap: 4px; overflow-x: auto; margin-bottom: 18px; box-shadow: var(--shadow); }
+    .tab-btn { flex: 1; min-width: max-content; background: transparent; color: var(--muted); border: none; border-radius: 12px; padding: 10px 16px; font-weight: 800; cursor: pointer; }
+    .tab-btn.active { background: linear-gradient(135deg, #172554, #1d4ed8); color: #fff; }
+    .tab-panel { display: none; } .tab-panel.active { display: block; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); margin-bottom: 16px; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+    .card-head h2 { margin: 0; font-size: 1.12rem; font-weight: 800; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 0.84rem; font-weight: 700; color: var(--muted); }
+    .full { grid-column: 1 / -1; }
+
+    .contractors-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 14px; }
+    .c-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px; padding: 18px; cursor: pointer; }
+    .c-tag { background: var(--copper-bg); color: var(--copper); padding: 3px 10px; border-radius: 99px; font-size: 0.78rem; font-weight: 800; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; }
+    th, td { padding: 11px; text-align: right; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+    th { background: var(--surface-2); color: var(--muted); font-weight: 800; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 0.76rem; font-weight: 800; }
+    .b-in { background: var(--emerald-bg); color: var(--emerald); } .b-out { background: var(--rose-bg); color: var(--rose); } .b-pay { background: var(--copper-bg); color: var(--copper); }
+    .row-actions { display: flex; gap: 6px; }
+    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .chart-box { position: relative; height: 280px; }
+    .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .filters input, .filters select { flex: 1; min-width: 150px; }
+    .empty { text-align: center; padding: 28px 16px; color: var(--muted); }
+
+    .modal-bg { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.65); display: none; align-items: center; justify-content: center; z-index: 120; padding: 14px; }
+    .modal-bg.open { display: flex; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; width: 100%; max-width: 780px; max-height: 90vh; overflow-y: auto; padding: 22px; }
+    .print-sheet { display: none; }
+    @media print {
+      .topbar, .tabs-wrap, .project-bar, .btn, .filters, .toast, .lock-screen, .container > section, .container > nav, .container > div:not(.print-sheet) { display: none !important; }
+      .print-sheet { display: block !important; }
+    }
   </style>
 </head>
-<body>
-  <video id="cam" autoplay playsinline muted></video>
-  <canvas id="overlay" class="overlay"></canvas>
-  <div class="status" id="status">BOOTING...</div>
-  <div class="hud">
-    <div class="badge" id="badge">THANK YOU</div>
-    <div class="hint" id="hint">ارمش مرة واحدة للتحقق</div>
-  </div>
-  <div class="corner-trigger" id="corner"></div>
+<body class="locked-body">
 
-  <div class="modal" id="panel">
-    <div class="row" style="justify-content:space-between;">
-      <strong>لوحة التحكم (2529)</strong>
-      <button class="ghost" id="closePanel">إغلاق</button>
-    </div>
-
-    <div class="card">
-      <label>رابط Google Apps Script (Web App)</label>
-      <input id="apiUrl" placeholder="https://script.google.com/macros/s/.../exec" />
-      <div class="row">
-        <input id="unitId" value="door_1" placeholder="unit_id" style="flex:1" />
-        <input id="cooldownSec" type="number" value="20" style="width:90px" />
-        <input id="threshold" type="number" step="0.02" value="0.64" style="width:90px" />
-      </div>
-      <label class="row"><input type="checkbox" id="requireBlink" checked /> اشتراط الرمش</label>
-      <button id="saveCfg">حفظ ومزامنة الوجوه</button>
-    </div>
-
-    <div class="card">
-      <strong>إضافة / إلحاق بصمة (بدون تعارض مع الكاميرا)</strong>
-      <input id="faceName" placeholder="اسم الشخص (لو نفس الاسم يلحق في حزمته)" />
-      <input id="allowedUnits" value="door_1" placeholder="door_1 أو door_1,door_2 أو *" />
-      <div class="row">
-        <button id="snapFace" style="flex:1">تصوير 3 لقطات (كاميرا)</button>
-        <label class="ghost" style="padding:11px 14px;border-radius:10px;cursor:pointer;">
-          إلحاق صورة من الجهاز
-          <input type="file" id="uploadFace" accept="image/*" hidden />
-        </label>
-      </div>
-      <div id="enrollMsg" style="font-size:12px;color:#93c5fd;"></div>
-    </div>
-
-    <div class="card">
-      <strong>الوجوه المسجلة</strong>
-      <div id="facesList"></div>
+<div class="lock-screen" id="lockScreen">
+  <div class="lock-card">
+    <div style="font-size:0.8rem;color:#93c5fd;font-weight:800;">Supabase • دخول آمن</div>
+    <h2 style="margin:6px 0 2px;">م. عمرو زيدان</h2>
+    <p style="margin:0 0 8px;font-size:0.84rem;color:#94a3b8;">أدخل رمز المرور (2370)</p>
+    <div class="pin-dots" id="pinDots"><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span></div>
+    <div class="pin-error" id="pinError"></div>
+    <div class="keypad">
+      <button type="button" class="key-btn" onclick="pressPin('1')">1</button><button type="button" class="key-btn" onclick="pressPin('2')">2</button><button type="button" class="key-btn" onclick="pressPin('3')">3</button>
+      <button type="button" class="key-btn" onclick="pressPin('4')">4</button><button type="button" class="key-btn" onclick="pressPin('5')">5</button><button type="button" class="key-btn" onclick="pressPin('6')">6</button>
+      <button type="button" class="key-btn" onclick="pressPin('7')">7</button><button type="button" class="key-btn" onclick="pressPin('8')">8</button><button type="button" class="key-btn" onclick="pressPin('9')">9</button>
+      <button type="button" class="key-btn" onclick="clearPin()">مسح</button><button type="button" class="key-btn" onclick="pressPin('0')">0</button><button type="button" class="key-btn" onclick="backspacePin()">⌫</button>
     </div>
   </div>
+</div>
 
-  <script>
-    const VERSION = 'v2.2.0';
-    const PIN = '2529';
-    const DEFAULT_API = 'https://script.google.com/macros/s/AKfycbyiJfBfnR1FvdJyXva6HxXYQcL01jMaVTPLLLSDytqxdnb8KOCwSEOUIhlCZAKFY_7A/exec';
-    const MODEL_URLS = [
-      'https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@0.22.2/weights',
-      './weights'
-    ];
+<div class="toast" id="toast"></div>
 
-    const cfg = {
-      apiUrl: localStorage.getItem('fg_api') || DEFAULT_API,
-      unitId: localStorage.getItem('fg_unit') || 'door_1',
-      cooldownSec: Number(localStorage.getItem('fg_cd') || 20),
-      threshold: Number(localStorage.getItem('fg_th') || 0.64),
-      requireBlink: localStorage.getItem('fg_blink') !== '0'
-    };
+<header class="topbar">
+  <div class="topbar-inner">
+    <div>
+      <h1 class="brand-title">م. عمرو زيدان</h1>
+      <div class="brand-sub">
+        <span>حسابات المشروعات والمقاولين</span>
+        <span class="sync-pill" id="syncStatus">Supabase: جاهز</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <a class="btn btn-glass btn-sm" id="sheetLinkBtn" href="#" target="_blank" style="display:none;">📄 فتح الشيت</a>
+      <button class="btn btn-glass btn-sm" onclick="syncFromSupabase(true)">🔄 مزامنة</button>
+      <button class="btn btn-glass btn-sm" onclick="toggleTheme()" id="themeBtn">🌙 ليلي</button>
+      <button class="btn btn-glass btn-sm" onclick="printReport()">🖨️ طباعة</button>
+      <button class="btn btn-glass btn-sm" onclick="lockApp()">🔒 قفل</button>
+    </div>
+  </div>
+</header>
 
-    let modelsReady = false;
-    let cameraReady = false;
-    let faces = [];
-    let busy = false;
-    let lastUnlockAt = 0;
-    let lastFaceId = '';
-    let eyeClosedFrames = 0;
-    let blinkDetectedAt = 0;
-    let matchStreak = 0;
-    let lastMatchedId = '';
-    let lastRejectAt = 0;
+<main class="container">
+  <section class="project-bar">
+    <div class="project-left">
+      <label for="projectSelect" style="font-weight:800;">المشروع:</label>
+      <select id="projectSelect" onchange="switchProject(this.value)"></select>
+      <span class="project-meta-tag" id="projectLocationBadge" style="display:none;"></span>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn btn-primary btn-sm" onclick="openProjectModal('create')">➕ مشروع جديد</button>
+      <button class="btn btn-outline btn-sm" onclick="openProjectModal('edit')">✏️ تعديل / لينك الشيت</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteProject()">🗑️ حذف</button>
+    </div>
+  </section>
 
-    const video = document.getElementById('cam');
-    const overlay = document.getElementById('overlay');
-    const octx = overlay.getContext('2d');
-    const badge = document.getElementById('badge');
-    const hint = document.getElementById('hint');
-    const statusEl = document.getElementById('status');
-    const panel = document.getElementById('panel');
-    const enrollMsg = document.getElementById('enrollMsg');
+  <section class="kpis">
+    <div class="kpi inc"><div class="k-label">إجمالي التحصيل</div><div class="k-val" id="kpiIncome">0</div></div>
+    <div class="kpi exp"><div class="k-label">إجمالي المصروفات</div><div class="k-val" id="kpiExpense">0</div></div>
+    <div class="kpi bal"><div class="k-label">صافي الرصيد</div><div class="k-val" id="kpiBalance">0</div></div>
+    <div class="kpi con"><div class="k-label">مدفوعات المقاولين</div><div class="k-val" id="kpiContractors">0</div><div id="kpiContractorsCount" style="font-size:0.78rem;color:var(--muted);">0 مقاول</div></div>
+  </section>
 
-    function setStatus(msg) { statusEl.textContent = `${VERSION} · ${msg}`; }
-    function setHint(text, show = true) { hint.textContent = text; hint.classList.toggle('show', show); }
-    function setEnrollMsg(msg) { enrollMsg.textContent = msg; }
+  <div class="print-sheet" id="printSheet"></div>
 
-    function beep(ok) {
-      try {
-        const ac = new (window.AudioContext || window.webkitAudioContext)();
-        const o = ac.createOscillator();
-        const g = ac.createGain();
-        o.type = 'sine';
-        o.frequency.value = ok ? 920 : 220;
-        g.gain.value = 0.09;
-        o.connect(g); g.connect(ac.destination);
-        o.start(); setTimeout(() => { o.stop(); ac.close(); }, ok ? 180 : 320);
-      } catch (_) {}
-    }
+  <nav class="tabs-wrap">
+    <button class="tab-btn active" data-tab="home" onclick="openTab('home', this)">🏠 الرئيسية</button>
+    <button class="tab-btn" data-tab="contractors" onclick="openTab('contractors', this)">👷 المقاولين</button>
+    <button class="tab-btn" data-tab="add" onclick="openTab('add', this)">➕ إضافة حركة</button>
+    <button class="tab-btn" data-tab="ledger" onclick="openTab('ledger', this)">📋 كشف الحساب</button>
+    <button class="tab-btn" data-tab="analytics" onclick="openTab('analytics', this)">📊 تحليل المصروفات</button>
+  </nav>
 
-    function showResult(ok, text) {
-      badge.textContent = text;
-      badge.className = 'badge show ' + (ok ? 'ok' : 'no');
-      beep(ok);
-      setTimeout(() => badge.classList.remove('show'), 1800);
-    }
+  <section id="tab-home" class="tab-panel active">
+    <div class="card">
+      <div class="card-head"><h2>أحدث الحركات</h2><button class="btn btn-outline btn-sm" onclick="exportCSV()">📥 CSV</button></div>
+      <div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>البيان</th><th>التصنيف</th><th>طريقة الدفع</th><th>النوع</th><th>المبلغ</th></tr></thead><tbody id="recentTxBody"></tbody></table></div>
+    </div>
+  </section>
 
-    function l2Normalize(arr) {
-      const norm = Math.hypot(...arr) || 1;
-      return arr.map(v => Number((v / norm).toFixed(6)));
-    }
+  <section id="tab-contractors" class="tab-panel">
+    <div class="card">
+      <div class="card-head"><h2>👷 المقاولين</h2><button class="btn btn-primary btn-sm" onclick="openModal('addContractorModal')">➕ إضافة مقاول</button></div>
+      <div class="contractors-grid" id="contractorsGrid"></div>
+    </div>
+  </section>
 
-    function euclideanDist(a, b) {
-      if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return 999;
-      let sum = 0;
-      for (let i = 0; i < a.length; i++) { const d = a[i] - b[i]; sum += d * d; }
-      return Math.sqrt(sum);
-    }
+  <section id="tab-add" class="tab-panel">
+    <div class="card">
+      <div class="card-head"><h2>➕ تسجيل حركة جديدة</h2></div>
+      <form id="txForm" onsubmit="saveTransaction(event)">
+        <div class="form-grid">
+          <div class="field"><label>النوع</label><select id="txType" onchange="onTxTypeChange()"><option value="expense">مصروف</option><option value="income">تحصيل</option></select></div>
+          <div class="field"><label>التاريخ</label><input type="date" id="txDate" required /></div>
+          <div class="field"><label>المبلغ</label><input type="number" id="txAmount" min="1" step="any" required /></div>
+          <div class="field"><label>التصنيف</label><select id="txCategory" onchange="onCategoryChange()"></select></div>
+          <div class="field" id="txContractorWrap" style="display:none;"><label>المقاول</label><select id="txContractor"></select></div>
+          <div class="field"><label>طريقة الدفع</label><select id="txMethod"><option value="كاش">كاش</option><option value="إنستاباي">إنستاباي</option><option value="فودافون كاش">فودافون كاش</option><option value="تحويل بنكي">تحويل بنكي</option><option value="شيك">شيك</option></select></div>
+          <div class="field"><label>رقم السند</label><input type="text" id="txRef" /></div>
+          <div class="field full"><label>البيان</label><input type="text" id="txNote" required /></div>
+        </div>
+        <div style="margin-top:16px;"><button type="submit" class="btn btn-primary">💾 حفظ الحركة</button></div>
+      </form>
+    </div>
+  </section>
 
-    function minPackDist(desc, face) {
-      const pack = Array.isArray(face.embeddings) && face.embeddings.length ? face.embeddings : [face.embedding];
-      let best = 999;
-      for (const vec of pack) {
-        const d = euclideanDist(desc, l2Normalize(vec));
-        if (d < best) best = d;
-      }
-      return best;
-    }
+  <section id="tab-ledger" class="tab-panel">
+    <div class="card">
+      <div class="card-head"><h2>📋 كشف الحساب</h2><button class="btn btn-primary btn-sm" onclick="printReport()">🖨️ طباعة</button></div>
+      <div class="filters">
+        <input type="text" id="filterSearch" placeholder="بحث..." oninput="renderLedger()" />
+        <select id="filterType" onchange="renderLedger()"><option value="all">الكل</option><option value="income">تحصيل</option><option value="expense">مصروف</option></select>
+        <select id="filterMethod" onchange="renderLedger()"><option value="all">كل الطرق</option><option value="كاش">كاش</option><option value="إنستاباي">إنستاباي</option><option value="فودافون كاش">فودافون كاش</option><option value="تحويل بنكي">تحويل بنكي</option><option value="شيك">شيك</option></select>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>البيان</th><th>التصنيف</th><th>الطريقة</th><th>تحصيل</th><th>مصروف</th><th>الرصيد</th><th>إجراء</th></tr></thead><tbody id="ledgerBody"></tbody></table></div>
+    </div>
+  </section>
 
-    function dist2D(p1, p2) { return Math.hypot(p1.x - p2.x, p1.y - p2.y); }
-    function calcEAR(pts) {
-      const v1 = dist2D(pts[1], pts[5]);
-      const v2 = dist2D(pts[2], pts[4]);
-      const h = dist2D(pts[0], pts[3]) || 1;
-      return (v1 + v2) / (2 * h);
-    }
+  <section id="tab-analytics" class="tab-panel">
+    <div class="charts-grid">
+      <div class="card"><div class="card-head"><h2>توزيع المصروفات</h2></div><div class="chart-box"><canvas id="expenseChart"></canvas></div></div>
+      <div class="card"><div class="card-head"><h2>التحصيل مقابل المصروفات</h2></div><div class="chart-box"><canvas id="compareChart"></canvas></div></div>
+    </div>
+  </section>
+</main>
 
-    function clearOverlay() { octx.clearRect(0, 0, overlay.width, overlay.height); }
-    function drawBox(box, label, color) {
-      overlay.width = video.videoWidth || window.innerWidth;
-      overlay.height = video.videoHeight || window.innerHeight;
-      octx.clearRect(0, 0, overlay.width, overlay.height);
-      octx.lineWidth = 4;
-      octx.strokeStyle = color;
-      octx.strokeRect(box.x, box.y, box.width, box.height);
-      octx.save();
-      octx.scale(-1, 1);
-      octx.fillStyle = color;
-      octx.font = 'bold 22px system-ui, sans-serif';
-      octx.fillText(label, -(box.x + box.width), Math.max(28, box.y - 10));
-      octx.restore();
-    }
+<div class="modal-bg" id="projectModal">
+  <div class="modal" style="max-width:520px;">
+    <div class="card-head"><h2 id="projectModalTitle">🏗️ مشروع</h2><button class="btn btn-outline btn-sm" onclick="closeModal('projectModal')">✖</button></div>
+    <form onsubmit="submitProjectForm(event)">
+      <div class="field" style="margin-bottom:12px;"><label>اسم المشروع</label><input type="text" id="pmName" required /></div>
+      <div class="field" style="margin-bottom:12px;"><label>الموقع</label><input type="text" id="pmLocation" /></div>
+      <div class="field" style="margin-bottom:12px;"><label>لينك Google Sheet الخاص بالمشروع (اختياري)</label><input type="url" id="pmSheetUrl" placeholder="https://docs.google.com/spreadsheets/d/..." /></div>
+      <div class="field" style="margin-bottom:16px;"><label>رابط Webhook للمزامنة التلقائية مع الشيت (اختياري)</label><input type="url" id="pmWebhookUrl" placeholder="https://script.google.com/macros/s/.../exec" /></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;"><button type="button" class="btn btn-outline" onclick="closeModal('projectModal')">إلغاء</button><button type="submit" class="btn btn-primary">💾 حفظ</button></div>
+    </form>
+  </div>
+</div>
 
-    async function postApi(payload) {
-      const res = await fetch(cfg.apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-      return await res.json();
-    }
+<div class="modal-bg" id="addContractorModal">
+  <div class="modal" style="max-width:480px;">
+    <div class="card-head"><h2>➕ إضافة مقاول</h2><button class="btn btn-outline btn-sm" onclick="closeModal('addContractorModal')">✖</button></div>
+    <form onsubmit="saveContractor(event)">
+      <div class="field" style="margin-bottom:12px;"><label>الاسم</label><input type="text" id="cName" required /></div>
+      <div class="field" style="margin-bottom:12px;"><label>التخصص</label><input type="text" id="cRole" required /></div>
+      <div class="field" style="margin-bottom:12px;"><label>الهاتف</label><input type="text" id="cPhone" /></div>
+      <div class="field" style="margin-bottom:16px;"><label>الاتفاق</label><input type="number" id="cBudget" min="0" step="any" /></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;"><button type="button" class="btn btn-outline" onclick="closeModal('addContractorModal')">إلغاء</button><button type="submit" class="btn btn-primary">💾 حفظ</button></div>
+    </form>
+  </div>
+</div>
 
-    async function loadModels() {
-      if (typeof faceapi === 'undefined') { setStatus('ERR: face-api.js'); return; }
-      for (const url of MODEL_URLS) {
-        try {
-          await Promise.all([
-            faceapi.nets.tinyFaceDetector.loadFromUri(url),
-            faceapi.nets.faceLandmark68Net.loadFromUri(url),
-            faceapi.nets.faceRecognitionNet.loadFromUri(url)
-          ]);
-          modelsReady = true;
-          return;
-        } catch (_) {}
-      }
-      setStatus('ERR: أوزان الوجوه');
-    }
+<div class="modal-bg" id="contractorModal">
+  <div class="modal">
+    <div class="card-head">
+      <div><h2 id="cmName"></h2><span class="c-tag" id="cmRole"></span></div>
+      <div style="display:flex;gap:8px;"><button class="btn btn-danger btn-sm" onclick="deleteCurrentContractor()">🗑️ حذف</button><button class="btn btn-outline btn-sm" onclick="closeModal('contractorModal')">✖</button></div>
+    </div>
+    <div class="kpis" style="grid-template-columns:repeat(3,1fr);">
+      <div class="kpi exp"><div class="k-label">المدفوع</div><div class="k-val" id="cmPaid">0</div></div>
+      <div class="kpi bal"><div class="k-label">الاتفاق</div><div class="k-val" id="cmBudget">0</div></div>
+      <div class="kpi inc"><div class="k-label">المتبقي</div><div class="k-val" id="cmRem">0</div></div>
+    </div>
+    <form onsubmit="saveContractorPayment(event)" style="background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px;">
+      <div class="form-grid">
+        <input type="number" id="cpAmount" placeholder="المبلغ" min="1" step="any" required />
+        <input type="date" id="cpDate" required />
+        <select id="cpMethod"><option value="كاش">كاش</option><option value="إنستاباي">إنستاباي</option><option value="فودافون كاش">فودافون كاش</option><option value="تحويل بنكي">تحويل بنكي</option><option value="شيك">شيك</option></select>
+        <input type="text" id="cpRef" placeholder="رقم السند" />
+        <input type="text" id="cpNote" class="full" placeholder="البيان" required />
+      </div>
+      <button type="submit" class="btn btn-success btn-sm" style="margin-top:10px;">✅ حفظ الدفعة</button>
+    </form>
+    <div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>المبلغ</th><th>الطريقة</th><th>السند</th><th>البيان</th></tr></thead><tbody id="cmPaymentsBody"></tbody></table></div>
+  </div>
+</div>
 
-    async function syncFaces() {
-      if (!cfg.apiUrl) return;
-      try {
-        const r = await fetch(`${cfg.apiUrl}?action=list_faces&unit_id=${encodeURIComponent(cfg.unitId)}&v=${Date.now()}`);
-        const data = await r.json();
-        if (data.ok) {
-          faces = data.faces || [];
-          renderFaces();
-          setStatus(`${cfg.unitId} · ${faces.length} faces · ${modelsReady ? 'AI OK' : 'NO AI'}`);
-        }
-      } catch (_) { setStatus(`OFFLINE · ${cfg.unitId}`); }
-    }
+<script>
+  const SUPABASE_URL = 'https://clqhwssjownipthrqdcs.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_Q1wYgRFL3c0xrkjA1f4v5w_uR5Ztx8j';
+  const SECRET_PIN = '2370';
+  const SESSION_KEY = 'amr_zidan_sb_session';
 
-    function renderFaces() {
-      const wrap = document.getElementById('facesList');
-      wrap.innerHTML = faces.map(f => {
-        const cnt = (f.embeddings && f.embeddings.length) || 1;
-        return `<div class="face-item"><span>${f.name} (${cnt} بصمات · ${(f.allowed_units || []).join(',')})</span><button class="danger" onclick="deleteFace('${f.face_id}')">حذف</button></div>`;
-      }).join('') || '<div style="opacity:.65">لا يوجد وجوه مسجلة</div>';
-    }
+  const EXPENSE_CATS = ['مصاريف إدارية','أعمال ميدانية','طلبات سباكة','طلبات كهرباء','يوميات','دفعات مقاولين','مستخلصات','عهد ومهمات','مشتريات وخامات','مصروفات هندسية','تراخيص ورسوم','نقل وانتقالات','أخرى'];
+  const INCOME_CATS = ['تحصيلات عملاء','دفعة مقدمة','مستخلص جاري','إيرادات أخرى'];
 
-    window.deleteFace = async function(faceId) {
-      setEnrollMsg('جاري الحذف...');
-      await postApi({ action: 'delete_face', face_id: faceId });
-      await syncFaces();
-      setEnrollMsg('تم الحذف');
-    };
+  let pinDigits = '', projectModalMode = 'create', activeContractorId = null;
+  let state = { currentProjectId: null, projects: [], dark: false };
+  let chartExp = null, chartCmp = null;
 
-    async function saveEmbedding(emb, mode = 'append') {
-      const name = (document.getElementById('faceName').value || 'User').trim();
-      const allowed = (document.getElementById('allowedUnits').value || cfg.unitId).trim();
-      const out = await postApi({
-        action: 'save_face',
-        face_id: 'F_' + Date.now(),
-        name,
-        allowed_units: allowed,
-        mode,
-        embedding: l2Normalize(emb)
-      });
-      await syncFaces();
-      setEnrollMsg(out.ok ? `تم الحفظ (${out.count || 1} بصمة في الحزمة)` : 'فشل الحفظ');
-    }
+  const headers = { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates,return=representation' };
+  const uid = (p) => p + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+  const fmt = (n) => Number(n || 0).toLocaleString('en-US');
+  const getProject = () => state.projects.find(p => p.id === state.currentProjectId) || state.projects[0];
+  const openModal = (id) => document.getElementById(id).classList.add('open');
+  const closeModal = (id) => document.getElementById(id).classList.remove('open');
+  const setStatus = (t) => document.getElementById('syncStatus').textContent = t;
+  function showToast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2300); }
 
-    document.getElementById('snapFace').onclick = async () => {
-      if (!modelsReady) return setEnrollMsg('انتظر اكتمال تحميل الذكاء الاصطناعي');
-      if (!cameraReady || video.readyState < 2) return setEnrollMsg('الكاميرا غير مفتوحة؛ استخدم «إلحاق صورة من الجهاز»');
-      setEnrollMsg('جاري التقاط 3 لقطات...');
-      let saved = 0;
-      for (let i = 0; i < 3; i++) {
-        const det = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.4 }))
-          .withFaceLandmarks().withFaceDescriptor();
-        if (det) { await saveEmbedding(Array.from(det.descriptor), 'append'); saved++; }
-        await new Promise(r => setTimeout(r, 300));
-      }
-      if (!saved) setEnrollMsg('لم يظهر وجه واضح');
-    };
+  async function sbFetch(path, opts = {}) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { ...opts, headers: { ...headers, ...(opts.headers || {}) } });
+    if (!res.ok) throw new Error(await res.text());
+    const txt = await res.text();
+    return txt ? JSON.parse(txt) : [];
+  }
 
-    document.getElementById('uploadFace').onchange = async (e) => {
-      const file = e.target.files[0];
-      e.target.value = '';
-      if (!file) return;
-      if (!modelsReady) return setEnrollMsg('انتظر اكتمال تحميل الذكاء الاصطناعي');
-      setEnrollMsg('جاري تحليل الصورة المرفوعة...');
-      const img = await faceapi.bufferToImage(file);
-      const det = await faceapi.detectSingleFace(img, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.35 }))
-        .withFaceLandmarks().withFaceDescriptor();
-      if (!det) return setEnrollMsg('لم يتم اكتشاف وجه واضح في الصورة');
-      await saveEmbedding(Array.from(det.descriptor), 'append');
-    };
-
-    let holdTimer = null;
-    const corner = document.getElementById('corner');
-    corner.addEventListener('pointerdown', () => {
-      holdTimer = setTimeout(() => {
-        if (prompt('PIN') === PIN) {
-          document.getElementById('apiUrl').value = cfg.apiUrl;
-          document.getElementById('unitId').value = cfg.unitId;
-          document.getElementById('cooldownSec').value = cfg.cooldownSec;
-          document.getElementById('threshold').value = cfg.threshold;
-          document.getElementById('requireBlink').checked = cfg.requireBlink;
-          panel.classList.add('open');
-        }
-      }, 850);
+  function renderPinDots(mode = '') {
+    document.querySelectorAll('#pinDots .pin-dot').forEach((d, i) => {
+      d.classList.remove('filled', 'success');
+      if (mode === 'success') d.classList.add('success'); else if (i < pinDigits.length) d.classList.add('filled');
     });
-    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => corner.addEventListener(ev, () => clearTimeout(holdTimer)));
+  }
+  function pressPin(d) {
+    if (pinDigits.length >= 4) return;
+    pinDigits += d; renderPinDots();
+    if (pinDigits.length === 4) {
+      if (pinDigits === SECRET_PIN) {
+        localStorage.setItem(SESSION_KEY, String(Date.now() + 3600000));
+        renderPinDots('success');
+        setTimeout(() => { document.getElementById('lockScreen').classList.add('unlocked'); document.body.classList.remove('locked-body'); syncFromSupabase(false); }, 180);
+      } else {
+        document.getElementById('pinError').textContent = 'الرمز غير صحيح';
+        setTimeout(() => { pinDigits = ''; renderPinDots(); }, 350);
+      }
+    }
+  }
+  function backspacePin() { pinDigits = pinDigits.slice(0, -1); renderPinDots(); }
+  function clearPin() { pinDigits = ''; renderPinDots(); document.getElementById('pinError').textContent = ''; }
+  function lockApp() { localStorage.removeItem(SESSION_KEY); clearPin(); document.getElementById('lockScreen').classList.remove('unlocked'); document.body.classList.add('locked-body'); }
 
-    document.getElementById('closePanel').onclick = () => panel.classList.remove('open');
-    document.getElementById('saveCfg').onclick = async () => {
-      cfg.apiUrl = document.getElementById('apiUrl').value.trim();
-      cfg.unitId = document.getElementById('unitId').value.trim() || 'door_1';
-      cfg.cooldownSec = Number(document.getElementById('cooldownSec').value || 20);
-      cfg.threshold = Number(document.getElementById('threshold').value || 0.64);
-      cfg.requireBlink = document.getElementById('requireBlink').checked;
-      localStorage.setItem('fg_api', cfg.apiUrl);
-      localStorage.setItem('fg_unit', cfg.unitId);
-      localStorage.setItem('fg_cd', cfg.cooldownSec);
-      localStorage.setItem('fg_th', cfg.threshold);
-      localStorage.setItem('fg_blink', cfg.requireBlink ? '1' : '0');
-      await syncFaces();
-      setEnrollMsg('تم الحفظ والمزامنة');
+  async function syncFromSupabase(notify = false) {
+    setStatus('Supabase: جارٍ التحميل...');
+    try {
+      const [projs, cons, txs] = await Promise.all([
+        sbFetch('projects?select=*&order=updated_at.asc'),
+        sbFetch('contractors?select=*'),
+        sbFetch('transactions?select=*&order=date.desc')
+      ]);
+      if (!projs.length) {
+        const def = { id: 'proj_main', name: 'مشروع جديد', location: '', sheet_url: '', sheet_webhook_url: '' };
+        await sbFetch('projects', { method: 'POST', body: JSON.stringify(def) });
+        state.projects = [{ ...def, contractors: [], transactions: [] }];
+      } else {
+        state.projects = projs.map(p => ({
+          ...p,
+          contractors: cons.filter(c => c.project_id === p.id),
+          transactions: txs.filter(t => t.project_id === p.id).map(t => ({ ...t, amount: Number(t.amount || 0) }))
+        }));
+      }
+      if (!state.projects.some(p => p.id === state.currentProjectId)) state.currentProjectId = state.projects[0].id;
+      setStatus('Supabase: متصل');
+      renderAll();
+      if (notify) showToast('تمت المزامنة من Supabase');
+    } catch (e) {
+      setStatus('Supabase: خطأ اتصال');
+      if (notify) showToast('تحقق من صلاحيات الجداول في Supabase');
+    }
+  }
+
+  async function notifyWebhook(project, eventType, payload) {
+    if (!project || !project.sheet_webhook_url) return;
+    try { await fetch(project.sheet_webhook_url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ event: eventType, project, payload }) }); } catch (e) {}
+  }
+
+  function openProjectModal(mode) {
+    projectModalMode = mode;
+    const p = getProject();
+    document.getElementById('projectModalTitle').textContent = mode === 'create' ? '🏗️ مشروع جديد' : '✏️ تعديل المشروع ورابط الشيت';
+    document.getElementById('pmName').value = mode === 'create' ? '' : (p.name || '');
+    document.getElementById('pmLocation').value = mode === 'create' ? '' : (p.location || '');
+    document.getElementById('pmSheetUrl').value = mode === 'create' ? '' : (p.sheet_url || '');
+    document.getElementById('pmWebhookUrl').value = mode === 'create' ? '' : (p.sheet_webhook_url || '');
+    openModal('projectModal');
+  }
+
+  async function submitProjectForm(e) {
+    e.preventDefault();
+    const row = {
+      id: projectModalMode === 'create' ? uid('proj') : getProject().id,
+      name: document.getElementById('pmName').value.trim(),
+      location: document.getElementById('pmLocation').value.trim(),
+      sheet_url: document.getElementById('pmSheetUrl').value.trim(),
+      sheet_webhook_url: document.getElementById('pmWebhookUrl').value.trim(),
+      updated_at: new Date().toISOString()
     };
+    await sbFetch('projects?on_conflict=id', { method: 'POST', body: JSON.stringify(row) });
+    state.currentProjectId = row.id;
+    closeModal('projectModal');
+    await syncFromSupabase(false);
+    await notifyWebhook(row, 'project_upsert', row);
+    showToast('تم حفظ المشروع');
+  }
 
-    async function startCamera() {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
-        video.srcObject = stream;
-        cameraReady = true;
-      } catch (_) {
-        cameraReady = false;
-        setStatus('NO CAM · رفع الصور متاح من 2529');
-      }
-      await loadModels();
-      await syncFaces();
-      setInterval(syncFaces, 30000);
-      scheduleNextTick();
-    }
+  function switchProject(id) { state.currentProjectId = id; renderAll(); }
+  async function deleteProject() {
+    if (state.projects.length <= 1) return showToast('يجب وجود مشروع واحد على الأقل');
+    if (!confirm('حذف المشروع نهائياً؟')) return;
+    const p = getProject();
+    await sbFetch(`projects?id=eq.${encodeURIComponent(p.id)}`, { method: 'DELETE' });
+    state.currentProjectId = null;
+    await syncFromSupabase(false);
+    showToast('تم حذف المشروع');
+  }
 
-    function scheduleNextTick() {
-      setTimeout(async () => {
-        await tick();
-        scheduleNextTick();
-      }, 500);
-    }
+  function onTxTypeChange() {
+    const cats = document.getElementById('txType').value === 'income' ? INCOME_CATS : EXPENSE_CATS;
+    document.getElementById('txCategory').innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
+    onCategoryChange();
+  }
+  function onCategoryChange() {
+    const cat = document.getElementById('txCategory').value, p = getProject();
+    const wrap = document.getElementById('txContractorWrap');
+    if (cat === 'دفعات مقاولين') {
+      wrap.style.display = 'flex';
+      document.getElementById('txContractor').innerHTML = (p.contractors || []).map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+    } else wrap.style.display = 'none';
+  }
 
-    async function tick() {
-      if (busy || panel.classList.contains('open') || !modelsReady || !cameraReady || video.readyState < 2) return;
-      const det = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.4 }))
-        .withFaceLandmarks().withFaceDescriptor();
+  async function saveTransaction(e) {
+    e.preventDefault();
+    const p = getProject();
+    const tx = {
+      id: uid('tx'), project_id: p.id,
+      contractor_id: document.getElementById('txCategory').value === 'دفعات مقاولين' ? (document.getElementById('txContractor').value || null) : null,
+      type: document.getElementById('txType').value, date: document.getElementById('txDate').value,
+      amount: parseFloat(document.getElementById('txAmount').value), category: document.getElementById('txCategory').value,
+      method: document.getElementById('txMethod').value, ref: document.getElementById('txRef').value.trim(),
+      note: document.getElementById('txNote').value.trim(), updated_at: new Date().toISOString()
+    };
+    await sbFetch('transactions?on_conflict=id', { method: 'POST', body: JSON.stringify(tx) });
+    e.target.reset(); setDefaultDate(); onTxTypeChange();
+    await syncFromSupabase(false);
+    await notifyWebhook(p, 'transaction_upsert', tx);
+    openTab('ledger');
+    showToast('تم الحفظ في Supabase');
+  }
 
-      if (!det) { clearOverlay(); setHint('وجّه الكاميرا للوجه', faces.length > 0); matchStreak = 0; return; }
+  async function deleteTransaction(id) {
+    if (!confirm('حذف هذه الحركة نهائياً؟')) return;
+    const p = getProject();
+    await sbFetch(`transactions?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
+    await syncFromSupabase(false);
+    await notifyWebhook(p, 'transaction_delete', { id });
+    showToast('تم الحذف');
+  }
 
-      const ear = (calcEAR(det.landmarks.getLeftEye()) + calcEAR(det.landmarks.getRightEye())) / 2;
-      if (ear < 0.22) eyeClosedFrames++;
-      else { if (eyeClosedFrames >= 1) blinkDetectedAt = Date.now(); eyeClosedFrames = 0; }
+  async function saveContractor(e) {
+    e.preventDefault();
+    const p = getProject();
+    const row = { id: uid('con'), project_id: p.id, name: document.getElementById('cName').value.trim(), role: document.getElementById('cRole').value.trim(), phone: document.getElementById('cPhone').value.trim(), budget: parseFloat(document.getElementById('cBudget').value) || 0, updated_at: new Date().toISOString() };
+    await sbFetch('contractors?on_conflict=id', { method: 'POST', body: JSON.stringify(row) });
+    e.target.reset(); closeModal('addContractorModal');
+    await syncFromSupabase(false);
+    showToast('تم إضافة المقاول');
+  }
 
-      if (!faces.length) { drawBox(det.detection.box, 'NO FACES', '#f59e0b'); return; }
+  function openContractorDetail(id) {
+    activeContractorId = id;
+    const p = getProject(), c = p.contractors.find(x => x.id === id);
+    if (!c) return;
+    const pays = p.transactions.filter(t => t.contractor_id === id && t.type === 'expense');
+    const paid = pays.reduce((s, t) => s + t.amount, 0);
+    document.getElementById('cmName').textContent = '👷 ' + c.name;
+    document.getElementById('cmRole').textContent = c.role;
+    document.getElementById('cmPaid').textContent = fmt(paid);
+    document.getElementById('cmBudget').textContent = fmt(c.budget);
+    document.getElementById('cmRem').textContent = fmt(c.budget - paid);
+    document.getElementById('cmPaymentsBody').innerHTML = pays.map(t => `<tr><td>${t.date}</td><td>${fmt(t.amount)}</td><td>${t.method}</td><td>${t.ref || '-'}</td><td>${t.note}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">لا توجد دفعات</td></tr>';
+    openModal('contractorModal');
+  }
 
-      const desc = l2Normalize(Array.from(det.descriptor));
-      let best = { dist: 999, face: null };
-      for (const f of faces) {
-        const d = minPackDist(desc, f);
-        if (d < best.dist) best = { dist: d, face: f };
-      }
+  async function saveContractorPayment(e) {
+    e.preventDefault();
+    const p = getProject(), c = p.contractors.find(x => x.id === activeContractorId);
+    const tx = { id: uid('tx'), project_id: p.id, contractor_id: c.id, type: 'expense', date: document.getElementById('cpDate').value, amount: parseFloat(document.getElementById('cpAmount').value), category: 'دفعات مقاولين', method: document.getElementById('cpMethod').value, ref: document.getElementById('cpRef').value.trim(), note: `${c.name} - ${document.getElementById('cpNote').value.trim()}`, updated_at: new Date().toISOString() };
+    await sbFetch('transactions?on_conflict=id', { method: 'POST', body: JSON.stringify(tx) });
+    e.target.reset(); setDefaultDate();
+    await syncFromSupabase(false);
+    openContractorDetail(c.id);
+    showToast('تم حفظ الدفعة');
+  }
 
-      const blinkOk = !cfg.requireBlink || (Date.now() - blinkDetectedAt) < 10000;
-      const matched = best.face && best.dist <= cfg.threshold;
-      drawBox(det.detection.box, `${matched ? best.face.name : 'UNKNOWN'} (${best.dist.toFixed(2)})`, matched ? '#10b981' : '#ef4444');
+  async function deleteCurrentContractor() {
+    if (!confirm('حذف المقاول؟')) return;
+    await sbFetch(`contractors?id=eq.${encodeURIComponent(activeContractorId)}`, { method: 'DELETE' });
+    closeModal('contractorModal');
+    await syncFromSupabase(false);
+    showToast('تم حذف المقاول');
+  }
 
-      if (!blinkOk) { setHint('ارمش مرة واحدة للتحقق', true); return; }
-      setHint('', false);
+  function openTab(id, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    (btn || document.querySelector(`.tab-btn[data-tab="${id}"]`)).classList.add('active');
+    if (id === 'analytics') renderAnalytics();
+  }
 
-      if (!matched) {
-        matchStreak = 0;
-        if (Date.now() - lastRejectAt > 3500) { lastRejectAt = Date.now(); showResult(false, 'WRONG FACE'); }
-        return;
-      }
+  function renderAll() {
+    const p = getProject();
+    document.getElementById('projectSelect').innerHTML = state.projects.map(x => `<option value="${x.id}" ${x.id === p.id ? 'selected' : ''}>${x.name}</option>`).join('');
+    const loc = document.getElementById('projectLocationBadge');
+    if (p.location) { loc.textContent = '📍 ' + p.location; loc.style.display = 'inline-block'; } else loc.style.display = 'none';
+    const sheetBtn = document.getElementById('sheetLinkBtn');
+    if (p.sheet_url) { sheetBtn.href = p.sheet_url; sheetBtn.style.display = 'inline-flex'; } else sheetBtn.style.display = 'none';
 
-      matchStreak = (best.face.face_id === lastMatchedId) ? matchStreak + 1 : 1;
-      lastMatchedId = best.face.face_id;
-      if (matchStreak < 2) return;
+    const inc = p.transactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+    const exp = p.transactions.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+    const conPaid = p.transactions.filter(t => t.type === 'expense' && t.category === 'دفعات مقاولين').reduce((s, t) => s + t.amount, 0);
+    document.getElementById('kpiIncome').textContent = fmt(inc);
+    document.getElementById('kpiExpense').textContent = fmt(exp);
+    document.getElementById('kpiBalance').textContent = fmt(inc - exp);
+    document.getElementById('kpiContractors').textContent = fmt(conPaid);
+    document.getElementById('kpiContractorsCount').textContent = `${p.contractors.length} مقاول`;
 
-      matchStreak = 0;
-      blinkDetectedAt = 0;
-      const now = Date.now();
-      if (best.face.face_id === lastFaceId && (now - lastUnlockAt) < cfg.cooldownSec * 1000) {
-        showResult(true, 'THANK YOU');
-        return;
-      }
+    document.getElementById('recentTxBody').innerHTML = p.transactions.slice(0, 6).map(t => `<tr><td>${t.date}</td><td>${t.note}</td><td>${t.category}</td><td><span class="badge b-pay">${t.method}</span></td><td><span class="badge ${t.type==='income'?'b-in':'b-out'}">${t.type==='income'?'تحصيل':'مصروف'}</span></td><td>${fmt(t.amount)}</td></tr>`).join('') || '<tr><td colspan="6" class="empty">لا توجد حركات</td></tr>';
+    document.getElementById('contractorsGrid').innerHTML = p.contractors.map(c => {
+      const paid = p.transactions.filter(t => t.contractor_id === c.id && t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+      return `<div class="c-card" onclick="openContractorDetail('${c.id}')"><div style="display:flex;justify-content:space-between;"><strong>👷 ${c.name}</strong><span class="c-tag">${c.role}</span></div><div style="margin-top:8px;font-size:0.88rem;">المدفوع: <strong>${fmt(paid)}</strong> / الاتفاق: <strong>${fmt(c.budget)}</strong></div></div>`;
+    }).join('') || '<div class="empty">لا يوجد مقاولون</div>';
+    renderLedger();
+    onCategoryChange();
+  }
 
-      busy = true;
-      try {
-        const out = await postApi({ action: 'create_cmd', unit_id: cfg.unitId, face_id: best.face.face_id });
-        if (out.ok) { lastUnlockAt = now; lastFaceId = best.face.face_id; showResult(true, 'THANK YOU'); }
-        else showResult(false, 'WRONG FACE');
-      } catch (_) { showResult(false, 'WRONG FACE'); }
-      finally { busy = false; }
-    }
+  function renderLedger() {
+    const p = getProject(), q = document.getElementById('filterSearch').value.toLowerCase(), ft = document.getElementById('filterType').value, fm = document.getElementById('filterMethod').value;
+    let run = 0;
+    const rows = [...p.transactions].sort((a,b) => a.date.localeCompare(b.date)).map(t => { run += t.type === 'income' ? t.amount : -t.amount; return { ...t, run }; })
+      .filter(t => (ft==='all'||t.type===ft) && (fm==='all'||t.method===fm) && (!q||`${t.note} ${t.category} ${t.ref||''}`.toLowerCase().includes(q))).reverse();
+    document.getElementById('ledgerBody').innerHTML = rows.map(t => `<tr><td>${t.date}</td><td>${t.note}</td><td>${t.category}</td><td>${t.method}</td><td style="color:var(--emerald);">${t.type==='income'?fmt(t.amount):'-'}</td><td style="color:var(--rose);">${t.type==='expense'?fmt(t.amount):'-'}</td><td><strong>${fmt(t.run)}</strong></td><td><button class="btn btn-danger btn-sm" onclick="deleteTransaction('${t.id}')">حذف</button></td></tr>`).join('') || '<tr><td colspan="8" class="empty">لا توجد نتائج</td></tr>';
+  }
 
-    startCamera();
-  </script>
+  function renderAnalytics() {
+    const p = getProject(), map = {};
+    let exp = 0, inc = 0;
+    p.transactions.forEach(t => { if (t.type === 'expense') { map[t.category] = (map[t.category] || 0) + t.amount; exp += t.amount; } else inc += t.amount; });
+    if (chartExp) chartExp.destroy();
+    chartExp = new Chart(document.getElementById('expenseChart'), { type: 'doughnut', data: { labels: Object.keys(map).length ? Object.keys(map) : ['لا يوجد'], datasets: [{ data: Object.values(map).length ? Object.values(map) : [1], backgroundColor: ['#0f294a','#1d4ed8','#b45309','#047857','#6366f1'] }] }, options: { responsive: true, maintainAspectRatio: false, animation: false } });
+    if (chartCmp) chartCmp.destroy();
+    chartCmp = new Chart(document.getElementById('compareChart'), { type: 'bar', data: { labels: ['التحصيل','المصروفات','الصافي'], datasets: [{ data: [inc, exp, inc-exp], backgroundColor: ['#047857','#b91c1c','#1d4ed8'] }] }, options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: false } } } });
+  }
+
+  function toggleTheme() { state.dark = !state.dark; document.body.classList.toggle('dark', state.dark); renderAnalytics(); }
+  function exportCSV() {
+    const p = getProject();
+    let csv = '\uFEFFالتاريخ,النوع,التصنيف,الطريقة,المرجع,البيان,المبلغ\n';
+    p.transactions.forEach(t => { csv += `${t.date},${t.type},${t.category},${t.method},${t.ref||''},"${t.note}",${t.amount}\n`; });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = `${p.name}.csv`; a.click();
+  }
+  function printReport() {
+    const p = getProject();
+    document.getElementById('printSheet').innerHTML = `<h2>م. عمرو زيدان — ${p.name}</h2><table border="1" style="width:100%;border-collapse:collapse;"><tr><th>التاريخ</th><th>البيان</th><th>النوع</th><th>المبلغ</th></tr>${p.transactions.map(t=>`<tr><td>${t.date}</td><td>${t.note}</td><td>${t.type}</td><td>${fmt(t.amount)}</td></tr>`).join('')}</table>`;
+    window.print();
+  }
+  function setDefaultDate() { document.getElementById('txDate').value = new Date().toISOString().split('T')[0]; document.getElementById('cpDate').value = new Date().toISOString().split('T')[0]; }
+
+  setDefaultDate(); onTxTypeChange();
+  const expSession = Number(localStorage.getItem(SESSION_KEY) || 0);
+  if (expSession > Date.now()) { document.getElementById('lockScreen').classList.add('unlocked'); document.body.classList.remove('locked-body'); syncFromSupabase(false); }
+</script>
 </body>
 </html>
