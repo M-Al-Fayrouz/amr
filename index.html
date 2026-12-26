@@ -14,7 +14,7 @@
     body.locked { overflow:hidden; height:100vh; }
     .lock { position:fixed; inset:0; z-index:500; background:linear-gradient(155deg,#070b14,#0f172a,#172554); color:#fff; display:flex; align-items:center; justify-content:center; padding:16px; }
     .lock.hide { display:none; }
-    .lock-card { width:100%; max-width:340px; background:rgba(15,23,42,.88); border:1px solid rgba(148,163,184,.25); border-radius:24px; padding:24px; text-align:center; }
+    .lock-card { width:100%; max-width:340px; background:rgba(15,23,42,.9); border:1px solid rgba(148,163,184,.25); border-radius:24px; padding:24px; text-align:center; }
     .keypad { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; direction:ltr; margin-top:14px; }
     .key { height:56px; border-radius:14px; border:1px solid rgba(148,163,184,.2); background:#1e293b; color:#fff; font-size:1.25rem; font-weight:800; cursor:pointer; }
     .topbar { background:linear-gradient(135deg,#0b1324,#172554,#1e3a8a); color:#fff; padding:14px 18px; position:sticky; top:0; z-index:50; }
@@ -44,10 +44,15 @@
     th { background:var(--surface-2); color:var(--muted); }
     .modal-bg { position:fixed; inset:0; background:rgba(2,6,23,.68); display:none; align-items:center; justify-content:center; z-index:120; padding:12px; }
     .modal-bg.open { display:flex; }
-    .modal { background:var(--surface); border:1px solid var(--border); border-radius:20px; width:100%; max-width:640px; max-height:88vh; overflow-y:auto; padding:20px; }
+    .modal { background:var(--surface); border:1px solid var(--border); border-radius:20px; width:100%; max-width:680px; max-height:88vh; overflow-y:auto; padding:20px; }
     .cat-row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; border:1px solid var(--border); border-radius:10px; margin-bottom:6px; background:var(--surface-2); }
+    .c-card { background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:14px; cursor:pointer; }
     .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#0f172a; color:#fff; padding:10px 20px; border-radius:99px; font-weight:700; display:none; z-index:300; }
     .toast.show { display:block; }
+    @media print {
+      .topbar, .tabs, .bar, .btn, input, select, .modal-bg, .toast, .lock { display:none !important; }
+      body { background:#fff; color:#000; }
+    }
   </style>
 </head>
 <body class="locked">
@@ -56,13 +61,13 @@
   <div class="lock-card">
     <div style="font-size:.8rem;color:#93c5fd;font-weight:800;">م. عمرو زيدان</div>
     <h2 style="margin:4px 0;">دخول الحسابات</h2>
-    <div id="pinDots" style="letter-spacing:10px;font-size:1.6rem;min-height:36px;">••••</div>
+    <div id="pinDots" style="letter-spacing:10px;font-size:1.6rem;min-height:36px;">○○○○</div>
     <div id="pinErr" style="color:#f87171;font-size:.82rem;min-height:20px;"></div>
     <div class="keypad">
-      <button class="key" onclick="pressPin('1')">1</button><button class="key" onclick="pressPin('2')">2</button><button class="key" onclick="pressPin('3')">3</button>
-      <button class="key" onclick="pressPin('4')">4</button><button class="key" onclick="pressPin('5')">5</button><button class="key" onclick="pressPin('6')">6</button>
-      <button class="key" onclick="pressPin('7')">7</button><button class="key" onclick="pressPin('8')">8</button><button class="key" onclick="pressPin('9')">9</button>
-      <button class="key" onclick="pinBuf='';updDots()">مسح</button><button class="key" onclick="pressPin('0')">0</button><button class="key" onclick="pinBuf=pinBuf.slice(0,-1);updDots()">⌫</button>
+      <button type="button" class="key" onclick="pressPin('1')">1</button><button type="button" class="key" onclick="pressPin('2')">2</button><button type="button" class="key" onclick="pressPin('3')">3</button>
+      <button type="button" class="key" onclick="pressPin('4')">4</button><button type="button" class="key" onclick="pressPin('5')">5</button><button type="button" class="key" onclick="pressPin('6')">6</button>
+      <button type="button" class="key" onclick="pressPin('7')">7</button><button type="button" class="key" onclick="pressPin('8')">8</button><button type="button" class="key" onclick="pressPin('9')">9</button>
+      <button type="button" class="key" onclick="pinBuf='';updDots()">مسح</button><button type="button" class="key" onclick="pressPin('0')">0</button><button type="button" class="key" onclick="pinBuf=pinBuf.slice(0,-1);updDots()">⌫</button>
     </div>
   </div>
 </div>
@@ -80,6 +85,8 @@
       <button class="btn btn-glass btn-sm" onclick="pullFromSheet()">📥 سحب من الشيت</button>
       <button class="btn btn-glass btn-sm" onclick="pushToSheet(true)">📤 دفع للشيت</button>
       <a class="btn btn-glass btn-sm" id="sheetUrlBtn" href="#" target="_blank" style="display:none;">📄 فتح الشيت</a>
+      <button class="btn btn-glass btn-sm" onclick="exportCSV()">📥 CSV</button>
+      <button class="btn btn-glass btn-sm" onclick="window.print()">🖨️</button>
       <button class="btn btn-glass btn-sm" onclick="document.body.classList.toggle('dark')">🌙</button>
       <button class="btn btn-glass btn-sm" onclick="lockApp()">🔒</button>
     </div>
@@ -117,7 +124,7 @@
 
   <section id="p-home" class="panel active">
     <div class="card">
-      <div class="card-h"><h2>أحدث الحركات</h2><button class="btn btn-outline btn-sm" onclick="syncAll()">🔄 تحديث الكل</button></div>
+      <div class="card-h"><h2>أحدث الحركات</h2><button class="btn btn-outline btn-sm" onclick="syncAll(true)">🔄 تحديث الكل</button></div>
       <div class="table-wrap"><table><thead><tr><th>م</th><th>البيان</th><th>دائن</th><th>مدين</th><th>الحساب</th><th>تاريخ</th><th>التصنيف</th></tr></thead><tbody id="homeBody"></tbody></table></div>
     </div>
   </section>
@@ -129,7 +136,8 @@
         <div class="field"><label>النوع</label><select id="txType" onchange="fillCats()"><option value="expense">مصروف (مدين)</option><option value="income">تحصيل / دفعة (دائن)</option></select></div>
         <div class="field"><label>التاريخ</label><input type="date" id="txDate" required /></div>
         <div class="field"><label>المبلغ</label><input type="number" id="txAmt" min="1" step="any" required /></div>
-        <div class="field"><label>التصنيف</label><select id="txCat"></select></div>
+        <div class="field"><label>التصنيف</label><select id="txCat" onchange="toggleTxContractor()"></select></div>
+        <div class="field" id="txConWrap" style="display:none;"><label>المقاول</label><select id="txCon"></select></div>
         <div class="field"><label>الطريقة</label><select id="txMethod"><option>كاش</option><option>إنستاباي</option><option>فودافون كاش</option><option>تحويل بنكي</option><option>شيك</option></select></div>
         <div class="field"><label>البيان</label><input type="text" id="txNote" required /></div>
         <div class="field" style="justify-content:flex-end;"><button class="btn btn-primary" type="submit">💾 حفظ ومزامنة</button></div>
@@ -146,7 +154,7 @@
 
   <section id="p-contractors" class="panel">
     <div class="card">
-      <div class="card-h"><h2>👷 المقاولين</h2><button class="btn btn-primary btn-sm" onclick="openConModal()">➕ إضافة مقاول</button></div>
+      <div class="card-h"><h2>👷 المقاولين</h2><button class="btn btn-primary btn-sm" onclick="openM('conModal')">➕ إضافة مقاول</button></div>
       <div class="grid" id="conGrid"></div>
     </div>
   </section>
@@ -159,11 +167,27 @@
   </section>
 </main>
 
+<div class="modal-bg" id="editTxModal">
+  <div class="modal">
+    <div class="card-h"><h2>✏️ تعديل حركة</h2><button class="btn btn-outline btn-sm" onclick="closeM('editTxModal')">✖</button></div>
+    <form onsubmit="saveEditTx(event)" class="grid">
+      <input type="hidden" id="editTxId" />
+      <div class="field"><label>النوع</label><select id="editTxType"><option value="expense">مصروف (مدين)</option><option value="income">تحصيل / دفعة (دائن)</option></select></div>
+      <div class="field"><label>التاريخ</label><input type="date" id="editTxDate" required /></div>
+      <div class="field"><label>المبلغ</label><input type="number" id="editTxAmt" min="1" step="any" required /></div>
+      <div class="field"><label>التصنيف</label><select id="editTxCat"></select></div>
+      <div class="field"><label>الطريقة</label><select id="editTxMethod"><option>كاش</option><option>إنستاباي</option><option>فودافون كاش</option><option>تحويل بنكي</option><option>شيك</option></select></div>
+      <div class="field"><label>البيان</label><input type="text" id="editTxNote" required /></div>
+      <div style="grid-column:1/-1;text-align:left;"><button class="btn btn-primary" type="submit">💾 حفظ التعديل</button></div>
+    </form>
+  </div>
+</div>
+
 <div class="modal-bg" id="catModal">
   <div class="modal">
     <div class="card-h"><h2>⚙️ إدارة البنود (إضافة / حذف / ترتيب)</h2><button class="btn btn-outline btn-sm" onclick="closeM('catModal')">✖</button></div>
-    <div style="display:flex;gap:8px;margin-bottom:12px;">
-      <input id="newCatName" placeholder="اسم بند جديد..." style="flex:1;" />
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+      <input id="newCatName" placeholder="اسم بند جديد..." style="flex:1;min-width:160px;" />
       <select id="newCatKind"><option value="both">مشترك</option><option value="expense">مصروف</option><option value="income">تحصيل</option></select>
       <button class="btn btn-success btn-sm" onclick="addCat()">إضافة</button>
     </div>
@@ -198,38 +222,77 @@
   </div>
 </div>
 
+<div class="modal-bg" id="conDetailModal">
+  <div class="modal">
+    <div class="card-h"><div><h2 id="cdName"></h2><div id="cdMeta" style="color:var(--muted);font-size:.85rem;"></div></div><div style="display:flex;gap:6px;"><button class="btn btn-danger btn-sm" onclick="delCurCon()">🗑️ حذف</button><button class="btn btn-outline btn-sm" onclick="closeM('conDetailModal')">✖</button></div></div>
+    <form onsubmit="addConPay(event)" class="grid" style="margin-bottom:12px;">
+      <input type="number" id="cpAmt" placeholder="مبلغ الدفعة" min="1" step="any" required />
+      <input type="date" id="cpDate" required />
+      <select id="cpMethod"><option>كاش</option><option>إنستاباي</option><option>فودافون كاش</option><option>تحويل بنكي</option><option>شيك</option></select>
+      <input type="text" id="cpNote" placeholder="البيان" required />
+      <button class="btn btn-success btn-sm" type="submit">✅ تسجيل دفعة</button>
+    </form>
+    <div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>المبلغ</th><th>الطريقة</th><th>البيان</th></tr></thead><tbody id="cdBody"></tbody></table></div>
+  </div>
+</div>
+
 <script>
   const SB_URL = 'https://clqhwssjownipthrqdcs.supabase.co';
   const SB_KEY = 'sb_publishable_Q1wYgRFL3c0xrkjA1f4v5w_uR5Ztx8j';
-  const PIN_HASH = '0d9333e99f2c729c33c23309911d581b92420b96e405e0a31a65aa99443e0699'; // SHA-256 of 2370
-  const AUTH_KEY = 'amr_sb_auth_v4';
+  const SECRET_PIN = '2370';
+  const AUTH_KEY = 'amr_sb_auth_v5';
+  const LOCAL_KEY = 'amr_sb_cache_v5';
 
-  let pinBuf = '', pmMode = 'create', categories = [], projects = [], curId = null, ch1 = null, ch2 = null;
+  const DEFAULT_CATS = [
+    {id:'cat_1',name:'دفعة',kind:'income',sort_order:1},{id:'cat_2',name:'دفعات مقاولين',kind:'expense',sort_order:2},
+    {id:'cat_3',name:'طلبات سباكة',kind:'expense',sort_order:3},{id:'cat_4',name:'مشتريات وخامات',kind:'expense',sort_order:4},
+    {id:'cat_5',name:'يوميات',kind:'expense',sort_order:5},{id:'cat_6',name:'مصاريف إدارية',kind:'expense',sort_order:6},
+    {id:'cat_7',name:'أعمال ميدانية',kind:'expense',sort_order:7},{id:'cat_8',name:'طلبات كهرباء',kind:'expense',sort_order:8},
+    {id:'cat_9',name:'مستخلصات',kind:'expense',sort_order:9},{id:'cat_10',name:'عهد ومهمات',kind:'expense',sort_order:10},
+    {id:'cat_11',name:'مصروفات هندسية',kind:'expense',sort_order:11},{id:'cat_12',name:'تراخيص ورسوم',kind:'expense',sort_order:12},
+    {id:'cat_13',name:'نقل وانتقالات',kind:'expense',sort_order:13},{id:'cat_14',name:'تحصيلات عملاء',kind:'income',sort_order:14},
+    {id:'cat_15',name:'دفعة مقدمة',kind:'income',sort_order:15},{id:'cat_16',name:'مستخلص جاري',kind:'income',sort_order:16},
+    {id:'cat_17',name:'إيرادات أخرى',kind:'income',sort_order:17},{id:'cat_18',name:'أخرى',kind:'both',sort_order:18}
+  ];
+
+  let pinBuf = '', pmMode = 'create', categories = DEFAULT_CATS.slice(), projects = [], curId = null, curConId = null, ch1 = null, ch2 = null;
   const sbH = { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' };
   const uid = p => `${p}_${Date.now()}_${Math.random().toString(36).slice(2,6)}`;
   const fmt = n => Number(n || 0).toLocaleString('en-US');
   const curProj = () => projects.find(p => p.id === curId) || projects[0];
   const openM = id => document.getElementById(id).classList.add('open');
   const closeM = id => document.getElementById(id).classList.remove('open');
-  const toast = m => { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2300); };
+  const toast = m => { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2400); };
 
-  async function sha256(str) {
-    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  function saveLocal() { try { localStorage.setItem(LOCAL_KEY, JSON.stringify({ categories, projects, curId })); } catch (e) {} }
+  function loadLocal() {
+    try {
+      const d = JSON.parse(localStorage.getItem(LOCAL_KEY) || 'null');
+      if (d && Array.isArray(d.projects) && d.projects.length) {
+        categories = d.categories && d.categories.length ? d.categories : DEFAULT_CATS.slice();
+        projects = d.projects; curId = d.curId || projects[0].id;
+        return true;
+      }
+    } catch (e) {}
+    projects = [{ id:'proj_main', name:'مشروع جديد', location:'', sheet_url:'', sheet_exec_url:'', contractors:[], transactions:[] }];
+    curId = 'proj_main';
+    return false;
   }
+
   function updDots() { document.getElementById('pinDots').textContent = '●'.repeat(pinBuf.length) + '○'.repeat(4 - pinBuf.length); }
-  async function pressPin(d) {
+  function pressPin(d) {
     if (pinBuf.length >= 4) return;
     pinBuf += d; updDots();
     if (pinBuf.length === 4) {
-      if (await sha256(pinBuf) === PIN_HASH) {
+      if (pinBuf === SECRET_PIN) {
         localStorage.setItem(AUTH_KEY, String(Date.now() + 3600000));
         document.getElementById('lockScreen').classList.add('hide');
         document.body.classList.remove('locked');
-        await syncAll();
+        pinBuf = ''; updDots(); document.getElementById('pinErr').textContent = '';
+        render(); syncAll(false);
       } else {
-        document.getElementById('pinErr').textContent = 'رمز غير صحيح';
-        setTimeout(() => { pinBuf = ''; updDots(); }, 300);
+        document.getElementById('pinErr').textContent = 'الباسورد غلط (الرمز 2370)';
+        setTimeout(() => { pinBuf = ''; updDots(); }, 350);
       }
     }
   }
@@ -241,31 +304,42 @@
     const txt = await r.text(); return txt ? JSON.parse(txt) : [];
   }
 
-  async function syncAll() {
-    document.getElementById('statusTxt').textContent = 'جارٍ المزامنة...';
-    const [cats, projs, cons, txs] = await Promise.all([
-      sb('app_categories?select=*&order=sort_order.asc'),
-      sb('projects?select=*&order=updated_at.asc'),
-      sb('contractors?select=*'),
-      sb('transactions?select=*&order=date.asc')
-    ]);
-    categories = cats;
-    if (!projs.length) {
-      const def = { id: 'proj_main', name: 'مشروع جديد', location: '', sheet_url: '', sheet_exec_url: '' };
-      await sb('projects', { method: 'POST', body: JSON.stringify(def) });
-      projects = [{ ...def, contractors: [], transactions: [] }];
-    } else {
-      projects = projs.map(p => ({ ...p, contractors: cons.filter(c => c.project_id === p.id), transactions: txs.filter(t => t.project_id === p.id).map(t => ({ ...t, amount: Number(t.amount || 0) })) }));
+  async function syncAll(notify = false) {
+    document.getElementById('statusTxt').textContent = 'Supabase: جارٍ المزامنة...';
+    try {
+      const [cats, projs, cons, txs] = await Promise.all([
+        sb('app_categories?select=*&order=sort_order.asc'),
+        sb('projects?select=*&order=updated_at.asc'),
+        sb('contractors?select=*'),
+        sb('transactions?select=*&order=date.asc')
+      ]);
+      if (cats.length) categories = cats;
+      if (projs.length) {
+        projects = projs.map(p => ({ ...p, contractors: cons.filter(c => c.project_id === p.id), transactions: txs.filter(t => t.project_id === p.id).map(t => ({ ...t, amount: Number(t.amount || 0) })) }));
+      }
+      if (!projects.some(p => p.id === curId)) curId = projects[0].id;
+      saveLocal(); fillCats(); render();
+      document.getElementById('statusTxt').textContent = `Supabase: متصل • ${new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}`;
+      if (notify) toast('تم التحديث');
+    } catch (e) {
+      document.getElementById('statusTxt').textContent = 'Supabase: وضع محلي مؤقت';
+      if (notify) toast('تعذر الاتصال بـ Supabase — العمل مستمر محليًا');
     }
-    if (!projects.some(p => p.id === curId)) curId = projects[0].id;
-    fillCats(); render();
-    document.getElementById('statusTxt').textContent = `متصل • ${new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}`;
   }
 
   function fillCats() {
     const t = document.getElementById('txType').value;
     const list = categories.filter(c => c.kind === 'both' || c.kind === t);
     document.getElementById('txCat').innerHTML = (list.length ? list : categories).map(c => `<option value="${c.name}">${c.name}</option>`).join('');
+    toggleTxContractor();
+  }
+  function toggleTxContractor() {
+    const cat = document.getElementById('txCat').value, p = curProj();
+    const wrap = document.getElementById('txConWrap');
+    if (cat === 'دفعات مقاولين') {
+      wrap.style.display = 'flex';
+      document.getElementById('txCon').innerHTML = (p.contractors || []).map(c => `<option value="${c.id}">${c.name}</option>`).join('') || '<option value="">أضف مقاولاً أولاً</option>';
+    } else wrap.style.display = 'none';
   }
 
   function openCatModal() { renderCatModal(); openM('catModal'); }
@@ -274,9 +348,9 @@
       <div class="cat-row">
         <span><strong>${c.name}</strong> <small style="color:var(--muted);">(${c.kind})</small></span>
         <div style="display:flex;gap:4px;">
-          <button class="btn btn-outline btn-sm" onclick="moveCat(${i},-1)">↑</button>
-          <button class="btn btn-outline btn-sm" onclick="moveCat(${i},1)">↓</button>
-          <button class="btn btn-danger btn-sm" onclick="delCat('${c.id}')">✕</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="moveCat(${i},-1)">↑</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="moveCat(${i},1)">↓</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="delCat('${c.id}')">✕</button>
         </div>
       </div>`).join('');
   }
@@ -285,23 +359,25 @@
     if (!name) return;
     categories.push({ id: uid('cat'), name, kind: document.getElementById('newCatKind').value, sort_order: categories.length + 1 });
     document.getElementById('newCatName').value = '';
-    renderCatModal();
+    saveLocal(); renderCatModal();
   }
   function moveCat(i, d) {
     const j = i + d; if (j < 0 || j >= categories.length) return;
     [categories[i], categories[j]] = [categories[j], categories[i]];
     categories.forEach((c, k) => c.sort_order = k + 1);
-    renderCatModal();
+    saveLocal(); renderCatModal();
   }
   async function delCat(id) {
     categories = categories.filter(c => c.id !== id);
-    await sb(`app_categories?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
-    renderCatModal();
+    saveLocal(); renderCatModal();
+    try { await sb(`app_categories?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' }); } catch (e) {}
   }
   async function saveCatsAndSync() {
     categories.forEach((c, i) => c.sort_order = i + 1);
-    await sb('app_categories?on_conflict=id', { method: 'POST', body: JSON.stringify(categories) });
-    fillCats(); closeM('catModal'); await pushToSheet(false); toast('تم حفظ البنود وتحديث الشيت');
+    saveLocal(); fillCats(); closeM('catModal');
+    try { await sb('app_categories?on_conflict=id', { method: 'POST', body: JSON.stringify(categories) }); } catch (e) {}
+    await pushToSheet(false);
+    toast('تم حفظ البنود وتحديث الشيت');
   }
 
   function openProjModal(mode) {
@@ -316,55 +392,111 @@
   async function saveProj(e) {
     e.preventDefault();
     const row = { id: pmMode === 'create' ? uid('proj') : curProj().id, name: document.getElementById('pmName').value.trim(), location: document.getElementById('pmLoc').value.trim(), sheet_url: document.getElementById('pmSheetUrl').value.trim(), sheet_exec_url: document.getElementById('pmExecUrl').value.trim(), updated_at: new Date().toISOString() };
-    await sb('projects?on_conflict=id', { method: 'POST', body: JSON.stringify(row) });
-    curId = row.id; closeM('projModal'); await syncAll(); toast('تم حفظ المشروع');
+    const existing = projects.find(x => x.id === row.id);
+    if (existing) Object.assign(existing, row);
+    else projects.push({ ...row, contractors: [], transactions: [] });
+    curId = row.id; saveLocal(); closeM('projModal'); render();
+    try { await sb('projects?on_conflict=id', { method: 'POST', body: JSON.stringify(row) }); } catch (err) {}
+    toast('تم حفظ المشروع');
   }
-  function switchProj(id) { curId = id; render(); }
+  function switchProj(id) { curId = id; saveLocal(); render(); }
   async function delProj() {
     if (projects.length <= 1 || !confirm('حذف المشروع؟')) return;
-    await sb(`projects?id=eq.${encodeURIComponent(curProj().id)}`, { method: 'DELETE' });
-    curId = null; await syncAll();
+    const old = curProj();
+    projects = projects.filter(x => x.id !== old.id); curId = projects[0].id; saveLocal(); render();
+    try { await sb(`projects?id=eq.${encodeURIComponent(old.id)}`, { method: 'DELETE' }); } catch (e) {}
   }
 
   async function addTx(e) {
     e.preventDefault(); const p = curProj();
-    const tx = { id: uid('tx'), project_id: p.id, type: document.getElementById('txType').value, date: document.getElementById('txDate').value, amount: parseFloat(document.getElementById('txAmt').value), category: document.getElementById('txCat').value, method: document.getElementById('txMethod').value, note: document.getElementById('txNote').value.trim(), source: 'app', updated_at: new Date().toISOString() };
-    await sb('transactions?on_conflict=id', { method: 'POST', body: JSON.stringify(tx) });
-    e.target.reset(); document.getElementById('txDate').value = new Date().toISOString().slice(0,10);
-    await syncAll(); await pushToSheet(false); tab('ledger'); toast('تم الحفظ والمزامنة');
+    const cat = document.getElementById('txCat').value;
+    const tx = { id: uid('tx'), project_id: p.id, contractor_id: cat === 'دفعات مقاولين' ? (document.getElementById('txCon').value || null) : null, type: document.getElementById('txType').value, date: document.getElementById('txDate').value, amount: parseFloat(document.getElementById('txAmt').value), category: cat, method: document.getElementById('txMethod').value, note: document.getElementById('txNote').value.trim(), source: 'app', updated_at: new Date().toISOString() };
+    p.transactions.push(tx); saveLocal();
+    e.target.reset(); document.getElementById('txDate').value = new Date().toISOString().slice(0,10); fillCats(); render();
+    try { await sb('transactions?on_conflict=id', { method: 'POST', body: JSON.stringify(tx) }); } catch (err) {}
+    await pushToSheet(false); tab('ledger'); toast('تم الحفظ والمزامنة');
   }
 
+  function openEditTx(id) {
+    const t = curProj().transactions.find(x => x.id === id); if (!t) return;
+    document.getElementById('editTxId').value = t.id;
+    document.getElementById('editTxType').value = t.type;
+    document.getElementById('editTxDate').value = String(t.date || '').slice(0,10);
+    document.getElementById('editTxAmt').value = t.amount;
+    document.getElementById('editTxCat').innerHTML = categories.map(c => `<option value="${c.name}" ${c.name===t.category?'selected':''}>${c.name}</option>`).join('');
+    document.getElementById('editTxMethod').value = t.method || 'كاش';
+    document.getElementById('editTxNote').value = t.note || '';
+    openM('editTxModal');
+  }
+  async function saveEditTx(e) {
+    e.preventDefault(); const p = curProj(), id = document.getElementById('editTxId').value;
+    const t = p.transactions.find(x => x.id === id); if (!t) return;
+    Object.assign(t, { type: document.getElementById('editTxType').value, date: document.getElementById('editTxDate').value, amount: parseFloat(document.getElementById('editTxAmt').value), category: document.getElementById('editTxCat').value, method: document.getElementById('editTxMethod').value, note: document.getElementById('editTxNote').value.trim(), updated_at: new Date().toISOString() });
+    saveLocal(); closeM('editTxModal'); render();
+    try { await sb('transactions?on_conflict=id', { method: 'POST', body: JSON.stringify(t) }); } catch (err) {}
+    await pushToSheet(false); toast('تم تعديل الحركة');
+  }
   async function delTx(id) {
     if (!confirm('حذف الحركة؟')) return;
-    await sb(`transactions?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
-    await syncAll(); await pushToSheet(false); toast('تم الحذف');
+    const p = curProj(); p.transactions = p.transactions.filter(x => x.id !== id); saveLocal(); render();
+    try { await sb(`transactions?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' }); } catch (err) {}
+    await pushToSheet(false); toast('تم الحذف');
   }
 
-  async function openConModal() { openM('conModal'); }
   async function saveCon(e) {
-    e.preventDefault();
-    const row = { id: uid('con'), project_id: curProj().id, name: document.getElementById('cName').value.trim(), role: document.getElementById('cRole').value.trim(), phone: document.getElementById('cPhone').value.trim(), budget: parseFloat(document.getElementById('cBudget').value) || 0, updated_at: new Date().toISOString() };
-    await sb('contractors?on_conflict=id', { method: 'POST', body: JSON.stringify(row) });
-    e.target.reset(); closeM('conModal'); await syncAll();
+    e.preventDefault(); const p = curProj();
+    const row = { id: uid('con'), project_id: p.id, name: document.getElementById('cName').value.trim(), role: document.getElementById('cRole').value.trim(), phone: document.getElementById('cPhone').value.trim(), budget: parseFloat(document.getElementById('cBudget').value) || 0, updated_at: new Date().toISOString() };
+    p.contractors.push(row); saveLocal(); e.target.reset(); closeM('conModal'); render();
+    try { await sb('contractors?on_conflict=id', { method: 'POST', body: JSON.stringify(row) }); } catch (err) {}
+  }
+  function openConDetail(id) {
+    curConId = id; const p = curProj(), c = p.contractors.find(x => x.id === id); if (!c) return;
+    const pays = p.transactions.filter(t => t.contractor_id === id && t.type === 'expense');
+    const paid = pays.reduce((s, t) => s + t.amount, 0);
+    document.getElementById('cdName').textContent = '👷 ' + c.name;
+    document.getElementById('cdMeta').textContent = `${c.role} • المدفوع: ${fmt(paid)} / الاتفاق: ${fmt(c.budget)}`;
+    document.getElementById('cdBody').innerHTML = pays.map(t => `<tr><td>${t.date}</td><td>${fmt(t.amount)}</td><td>${t.method||'كاش'}</td><td>${t.note}</td></tr>`).join('') || '<tr><td colspan="4">لا توجد دفعات</td></tr>';
+    openM('conDetailModal');
+  }
+  async function addConPay(e) {
+    e.preventDefault(); const p = curProj(), c = p.contractors.find(x => x.id === curConId);
+    const tx = { id: uid('tx'), project_id: p.id, contractor_id: c.id, type: 'expense', date: document.getElementById('cpDate').value, amount: parseFloat(document.getElementById('cpAmt').value), category: 'دفعات مقاولين', method: document.getElementById('cpMethod').value, note: `${c.name} - ${document.getElementById('cpNote').value.trim()}`, source: 'app', updated_at: new Date().toISOString() };
+    p.transactions.push(tx); saveLocal(); e.target.reset(); document.getElementById('cpDate').value = new Date().toISOString().slice(0,10); render(); openConDetail(c.id);
+    try { await sb('transactions?on_conflict=id', { method: 'POST', body: JSON.stringify(tx) }); } catch (err) {}
+    await pushToSheet(false);
+  }
+  async function delCurCon() {
+    if (!confirm('حذف المقاول؟')) return;
+    const p = curProj(); p.contractors = p.contractors.filter(x => x.id !== curConId); saveLocal(); closeM('conDetailModal'); render();
+    try { await sb(`contractors?id=eq.${encodeURIComponent(curConId)}`, { method: 'DELETE' }); } catch (err) {}
   }
 
   async function pushToSheet(notify) {
     const p = curProj();
     if (!p || !p.sheet_exec_url) return notify && toast('ضع رابط Web App للشيت أولاً');
-    await fetch(p.sheet_exec_url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'push', rows: p.transactions, categories: categories.map(c => c.name) }) });
-    if (notify) toast('تم دفع البيانات وترتيب الشيت');
+    try {
+      await fetch(p.sheet_exec_url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'push', rows: p.transactions, categories: categories.map(c => c.name) }) });
+      if (notify) toast('تم دفع البيانات وترتيب الشيت');
+    } catch (e) { if (notify) toast('تعذر الدفع للشيت'); }
   }
-
   async function pullFromSheet() {
     const p = curProj();
     if (!p || !p.sheet_exec_url) return toast('ضع رابط Web App للشيت أولاً');
-    const r = await fetch(`${p.sheet_exec_url}?t=${Date.now()}`);
-    const j = await r.json();
-    if (!j.ok) return toast('تعذر السحب من الشيت');
-    const incoming = (j.rows || []).map(x => ({ id: x.id || uid('tx'), project_id: p.id, type: x.type, date: x.date, amount: Number(x.amount || 0), category: x.category || 'أخرى', method: 'كاش', note: x.note || '', source: 'sheet', updated_at: new Date().toISOString() }));
-    await sb(`transactions?project_id=eq.${encodeURIComponent(p.id)}`, { method: 'DELETE' });
-    if (incoming.length) await sb('transactions?on_conflict=id', { method: 'POST', body: JSON.stringify(incoming) });
-    await syncAll(); toast('تم سحب تعديلات الشيت إلى Supabase');
+    try {
+      const r = await fetch(`${p.sheet_exec_url}?t=${Date.now()}`); const j = await r.json();
+      if (!j.ok) return toast('تعذر السحب من الشيت');
+      const incoming = (j.rows || []).map(x => ({ id: x.id || uid('tx'), project_id: p.id, type: x.type, date: x.date, amount: Number(x.amount || 0), category: x.category || 'أخرى', method: 'كاش', note: x.note || '', source: 'sheet', updated_at: new Date().toISOString() }));
+      p.transactions = incoming; saveLocal(); render();
+      try { await sb(`transactions?project_id=eq.${encodeURIComponent(p.id)}`, { method: 'DELETE' }); if (incoming.length) await sb('transactions?on_conflict=id', { method: 'POST', body: JSON.stringify(incoming) }); } catch (err) {}
+      toast('تم سحب تعديلات الشيت');
+    } catch (e) { toast('تعذر الاتصال بالشيت'); }
+  }
+
+  function exportCSV() {
+    const p = curProj();
+    let csv = '\uFEFFم,البيان,دائن,مدين,تاريخ,التصنيف,الطريقة\n';
+    p.transactions.forEach((t, i) => { csv += `${i+1},"${t.note}",${t.type==='income'?t.amount:''},${t.type==='expense'?t.amount:''},${t.date},${t.category},${t.method||'كاش'}\n`; });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = `${p.name}.csv`; a.click();
   }
 
   function tab(id, btn) {
@@ -383,16 +515,14 @@
 
     const inc = p.transactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
     const exp = p.transactions.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
-    document.getElementById('kInc').textContent = fmt(inc);
-    document.getElementById('kExp').textContent = fmt(exp);
-    document.getElementById('kBal').textContent = fmt(inc - exp);
-    document.getElementById('kCon').textContent = p.contractors.length;
+    document.getElementById('kInc').textContent = fmt(inc); document.getElementById('kExp').textContent = fmt(exp);
+    document.getElementById('kBal').textContent = fmt(inc - exp); document.getElementById('kCon').textContent = (p.contractors || []).length;
 
     let run = 0;
     const rows = [...p.transactions].sort((a,b) => String(a.date).localeCompare(String(b.date))).map((t, i) => { run += t.type === 'income' ? t.amount : -t.amount; return { ...t, no: i + 1, run }; });
     document.getElementById('homeBody').innerHTML = rows.slice(-6).reverse().map(t => `<tr><td>${t.no}</td><td>${t.note}</td><td>${t.type==='income'?fmt(t.amount):''}</td><td>${t.type==='expense'?fmt(t.amount):''}</td><td>${fmt(t.run)}</td><td>${t.date}</td><td>${t.category}</td></tr>`).join('') || '<tr><td colspan="7">لا توجد حركات</td></tr>';
-    document.getElementById('conGrid').innerHTML = p.contractors.map(c => `<div class="card" style="margin:0;"><strong>👷 ${c.name}</strong><div style="color:var(--muted);font-size:.84rem;">${c.role} • اتفاق: ${fmt(c.budget)}</div></div>`).join('') || 'لا يوجد مقاولون';
-    renderLedger(rows);
+    document.getElementById('conGrid').innerHTML = (p.contractors || []).map(c => `<div class="c-card" onclick="openConDetail('${c.id}')"><strong>👷 ${c.name}</strong><div style="color:var(--muted);font-size:.84rem;">${c.role} • اتفاق: ${fmt(c.budget)}</div></div>`).join('') || 'لا يوجد مقاولون';
+    renderLedger(rows); toggleTxContractor();
   }
 
   function renderLedger(rows) {
@@ -400,7 +530,7 @@
     let run = 0;
     const list = rows || [...p.transactions].sort((a,b) => String(a.date).localeCompare(String(b.date))).map((t, i) => { run += t.type === 'income' ? t.amount : -t.amount; return { ...t, no: i + 1, run }; });
     document.getElementById('ledgerBody').innerHTML = list.filter(t => !q || `${t.note} ${t.category}`.toLowerCase().includes(q)).reverse().map(t =>
-      `<tr><td>${t.no}</td><td>${t.note}</td><td style="color:var(--emerald);">${t.type==='income'?fmt(t.amount):''}</td><td style="color:var(--rose);">${t.type==='expense'?fmt(t.amount):''}</td><td><strong>${fmt(t.run)}</strong></td><td>${t.date}</td><td>${t.category}</td><td>${t.method||'كاش'}</td><td><button class="btn btn-danger btn-sm" onclick="delTx('${t.id}')">حذف</button></td></tr>`
+      `<tr><td>${t.no}</td><td>${t.note}</td><td style="color:var(--emerald);">${t.type==='income'?fmt(t.amount):''}</td><td style="color:var(--rose);">${t.type==='expense'?fmt(t.amount):''}</td><td><strong>${fmt(t.run)}</strong></td><td>${t.date}</td><td>${t.category}</td><td>${t.method||'كاش'}</td><td style="display:flex;gap:4px;"><button class="btn btn-outline btn-sm" onclick="openEditTx('${t.id}')">تعديل</button><button class="btn btn-danger btn-sm" onclick="delTx('${t.id}')">حذف</button></td></tr>`
     ).join('') || '<tr><td colspan="9">لا توجد نتائج</td></tr>';
   }
 
@@ -412,8 +542,11 @@
     ch2 = new Chart(document.getElementById('cCmp'), { type:'bar', data:{ labels:['دائن','مدين','الباقي'], datasets:[{ data:[inc,exp,inc-exp], backgroundColor:['#047857','#b91c1c','#1d4ed8'] }] } });
   }
 
-  document.getElementById('txDate').value = new Date().toISOString().slice(0,10);
-  if (Number(localStorage.getItem(AUTH_KEY) || 0) > Date.now()) { document.getElementById('lockScreen').classList.add('hide'); document.body.classList.remove('locked'); syncAll(); }
+  loadLocal();
+  const today = new Date().toISOString().slice(0,10);
+  document.getElementById('txDate').value = today; document.getElementById('cpDate').value = today;
+  fillCats(); render();
+  if (Number(localStorage.getItem(AUTH_KEY) || 0) > Date.now()) { document.getElementById('lockScreen').classList.add('hide'); document.body.classList.remove('locked'); syncAll(false); }
 </script>
 </body>
 </html>
