@@ -111,7 +111,6 @@
     .topbar-inner { max-width: 1180px; margin: auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
     .brand-title { margin: 0; font-size: 1.28rem; font-weight: 800; }
     .brand-sub { font-size: 0.8rem; color: #cbd5e1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .db-pill { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.18); padding: 2px 10px; border-radius: 99px; font-size: 0.75rem; font-weight: 700; }
     .top-actions { display: flex; gap: 7px; flex-wrap: wrap; }
 
     .container { max-width: 1180px; margin: 18px auto 0; padding: 0 16px; }
@@ -212,17 +211,22 @@
 
     .print-sheet { display: none; }
     @media print {
-      @page { size: A4 portrait; margin: 12mm; }
+      @page { size: A4 portrait; margin: 10mm; }
       .topbar, .tabs-wrap, .project-bar, .kpis, .container > section:not(.print-sheet), .modal-bg, .toast, .lock-screen { display: none !important; }
-      body { background: #fff !important; color: #000 !important; padding: 0 !important; }
+      body { background: #fff !important; color: #0f172a !important; padding: 0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .print-sheet { display: block !important; }
-      .pr-head { display: flex; justify-content: space-between; align-items: center; background: #0f294a; color: #fff; padding: 12px 16px; border-radius: 8px; margin-bottom: 12px; }
-      .pr-boxes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
-      .pr-box { border: 1.5px solid #0f294a; border-radius: 8px; padding: 8px; text-align: center; }
-      .pr-box strong { display: block; font-size: 1.15rem; }
-      .print-sheet table { width: 100%; min-width: 0; border-collapse: collapse; font-size: 0.82rem; }
-      .print-sheet th, .print-sheet td { border: 1px solid #334155; padding: 6px; }
-      .print-sheet th { background: #0f294a; color: #fff; }
+      .pr-head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid #0f294a; padding-bottom: 10px; margin-bottom: 14px; }
+      .pr-brand { font-size: 1.25rem; font-weight: 800; color: #0f294a; }
+      .pr-sub { font-size: 0.85rem; color: #475569; }
+      .pr-boxes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+      .pr-box { border: 1px solid #cbd5e1; border-top: 3px solid #0f294a; border-radius: 8px; padding: 10px; text-align: center; background: #f8fafc; }
+      .pr-box span { display: block; font-size: 0.78rem; color: #475569; font-weight: 700; }
+      .pr-box strong { display: block; font-size: 1.2rem; margin-top: 2px; color: #0f172a; }
+      .print-sheet table { width: 100%; min-width: 0; border-collapse: collapse; font-size: 0.78rem; }
+      .print-sheet th, .print-sheet td { border: 1px solid #cbd5e1; padding: 6px 7px; text-align: right; }
+      .print-sheet th { background: #0f294a; color: #fff; font-weight: 700; }
+      .print-sheet tr:nth-child(even) td { background: #f8fafc; }
+      .pr-foot { margin-top: 16px; display: flex; justify-content: space-between; font-size: 0.78rem; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 8px; }
     }
   </style>
 </head>
@@ -252,16 +256,10 @@
   <div class="topbar-inner">
     <div>
       <h1 class="brand-title">م. عمرو زيدان</h1>
-      <div class="brand-sub">
-        <span>حسابات المشروعات والمقاولين</span>
-        <span class="db-pill" id="dbPill">قاعدة بيانات مستقلة</span>
-      </div>
+      <div class="brand-sub"><span>حسابات المشروعات والمقاولين</span></div>
     </div>
     <div class="top-actions">
       <button class="btn btn-glass btn-sm" onclick="openCatModal()">⚙️ البنود</button>
-      <button class="btn btn-glass btn-sm" onclick="exportBackupJSON()">💾 نسخة احتياطية</button>
-      <button class="btn btn-glass btn-sm" onclick="document.getElementById('restoreInput').click()">📂 استعادة</button>
-      <input type="file" id="restoreInput" accept=".json" style="display:none;" onchange="importBackupJSON(event)" />
       <button class="btn btn-glass btn-sm" onclick="exportCSV()">📥 CSV</button>
       <button class="btn btn-glass btn-sm" onclick="printA4()">🖨️ طباعة A4</button>
       <button class="btn btn-glass btn-sm" onclick="toggleTheme()" id="themeBtn">🌙 ليلي</button>
@@ -457,8 +455,9 @@
 
 <script>
   const SECRET_PIN = '2370';
-  const STORAGE_KEY = 'amr_zidan_isolated_db_v1';
-  const SESSION_KEY = 'amr_zidan_isolated_session';
+  const STORAGE_KEY = 'amr_zidan_isolated_db_v2';
+  const SESSION_KEY = 'amr_zidan_isolated_session_v2';
+  const CLOUD_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwXO48PQdDlDkyE46yEhg_joc22Zsb6X7Y6w_YGBr0CBGYi_rQB_2gO_AZxvQL8H-wU/exec';
   const DEFAULT_CATS = ['دفعة','دفعات مقاولين','طلبات سباكة','طلبات كهرباء','مشتريات وخامات','يوميات','أعمال ميدانية','مصاريف إدارية','مستخلصات','عهد ومهمات','مصروفات هندسية','تراخيص ورسوم','نقل وانتقالات','تحصيلات عملاء','دفعة مقدمة','مستخلص جاري','إيرادات أخرى','أخرى'];
 
   let pinDigits = '', projectModalMode = 'create', activeContractorId = null, chartExp = null, chartCmp = null;
@@ -480,7 +479,7 @@
 
   function sanitizeState(raw) {
     if (!raw || !Array.isArray(raw.projects) || !raw.projects.length) return;
-    const validIds = new Set(raw.projects.map(p => p.id));
+    const validIds = new Set(raw.projects.map(p => String(p.id)));
     const seenTx = new Set();
     const seenCon = new Set();
 
@@ -491,46 +490,25 @@
       contractors: [],
       transactions: []
     }));
-
     const mapById = new Map(state.projects.map(p => [p.id, p]));
 
     raw.projects.forEach(p => {
-      const target = mapById.get(String(p.id));
       (p.contractors || []).forEach(c => {
         if (!c || !c.id || seenCon.has(c.id)) return;
-        const ownerId = (c.project_id && validIds.has(c.project_id)) ? c.project_id : p.id;
+        const ownerId = (c.project_id && validIds.has(String(c.project_id))) ? String(c.project_id) : String(p.id);
         seenCon.add(c.id);
-        mapById.get(ownerId).contractors.push({
-          id: c.id,
-          project_id: ownerId,
-          name: String(c.name || ''),
-          role: String(c.role || ''),
-          phone: String(c.phone || ''),
-          budget: Number(c.budget || 0)
-        });
+        mapById.get(ownerId).contractors.push({ id: c.id, project_id: ownerId, name: String(c.name || ''), role: String(c.role || ''), phone: String(c.phone || ''), budget: Number(c.budget || 0) });
       });
-
       (p.transactions || []).forEach(t => {
         if (!t || !t.id || seenTx.has(t.id)) return;
-        const ownerId = (t.project_id && validIds.has(t.project_id)) ? t.project_id : p.id;
+        const ownerId = (t.project_id && validIds.has(String(t.project_id))) ? String(t.project_id) : String(p.id);
         seenTx.add(t.id);
         const validConIds = new Set(mapById.get(ownerId).contractors.map(c => c.id));
-        mapById.get(ownerId).transactions.push({
-          id: t.id,
-          project_id: ownerId,
-          contractor_id: (t.contractor_id && validConIds.has(t.contractor_id)) ? t.contractor_id : null,
-          type: t.type === 'income' ? 'income' : 'expense',
-          date: String(t.date || '').slice(0, 10),
-          amount: Number(t.amount || 0),
-          category: String(t.category || 'أخرى'),
-          method: String(t.method || 'كاش'),
-          ref: String(t.ref || ''),
-          note: String(t.note || '')
-        });
+        mapById.get(ownerId).transactions.push({ id: t.id, project_id: ownerId, contractor_id: (t.contractor_id && validConIds.has(t.contractor_id)) ? t.contractor_id : null, type: t.type === 'income' ? 'income' : 'expense', date: String(t.date || '').slice(0, 10), amount: Number(t.amount || 0), category: String(t.category || 'أخرى'), method: String(t.method || 'كاش'), ref: String(t.ref || ''), note: String(t.note || '') });
       });
     });
 
-    state.currentProjectId = validIds.has(raw.currentProjectId) ? raw.currentProjectId : state.projects[0].id;
+    state.currentProjectId = validIds.has(String(raw.currentProjectId)) ? String(raw.currentProjectId) : state.projects[0].id;
     state.dark = !!raw.dark;
     if (Array.isArray(raw.categories) && raw.categories.length) state.categories = raw.categories.map(String);
     saveLocal();
@@ -538,11 +516,18 @@
 
   function getProject() {
     const p = state.projects.find(x => x.id === state.currentProjectId) || state.projects[0];
-    return {
-      ...p,
-      contractors: (p.contractors || []).filter(c => c.project_id === p.id),
-      transactions: (p.transactions || []).filter(t => t.project_id === p.id)
-    };
+    return { ...p, contractors: (p.contractors || []).filter(c => c.project_id === p.id), transactions: (p.transactions || []).filter(t => t.project_id === p.id) };
+  }
+
+  function syncQuietly() {
+    const p = getProject();
+    if (!CLOUD_ENDPOINT) return;
+    fetch(CLOUD_ENDPOINT, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'push', project: p.name, rows: p.transactions, categories: state.categories })
+    }).catch(() => {});
   }
 
   function renderPinDots(mode = '') {
@@ -631,8 +616,7 @@
     saveLocal(); closeModal('projectModal'); renderAll(); showToast('تم حفظ المشروع');
   }
   function switchProject(id) {
-    state.currentProjectId = id;
-    saveLocal();
+    state.currentProjectId = id; saveLocal();
     document.getElementById('filterSearch').value = '';
     document.getElementById('filterType').value = 'all';
     document.getElementById('filterCategory').value = 'all';
@@ -652,20 +636,16 @@
     const target = state.projects.find(x => x.id === state.currentProjectId);
     const cat = document.getElementById('txCategory').value;
     target.transactions.push({
-      id: uid('tx'),
-      project_id: target.id,
+      id: uid('tx'), project_id: target.id,
       contractor_id: cat === 'دفعات مقاولين' ? (document.getElementById('txContractor').value || null) : null,
       type: document.getElementById('txType').value,
       date: document.getElementById('txDate').value,
       amount: parseFloat(document.getElementById('txAmount').value),
-      category: cat,
-      method: document.getElementById('txMethod').value,
-      ref: document.getElementById('txRef').value.trim(),
-      note: document.getElementById('txNote').value.trim()
+      category: cat, method: document.getElementById('txMethod').value,
+      ref: document.getElementById('txRef').value.trim(), note: document.getElementById('txNote').value.trim()
     });
-    saveLocal(); e.target.reset(); setDefaultDate(); fillCategories(); renderAll();
-    showToast('تم حفظ الحركة في المشروع الحالي');
-    openTab('ledger');
+    saveLocal(); syncQuietly(); e.target.reset(); setDefaultDate(); fillCategories(); renderAll();
+    showToast('تم الحفظ'); openTab('ledger');
   }
 
   function openEditTx(id) {
@@ -685,40 +665,24 @@
     e.preventDefault();
     const target = state.projects.find(x => x.id === state.currentProjectId);
     const t = target.transactions.find(x => x.id === document.getElementById('editTxId').value); if (!t) return;
-    Object.assign(t, {
-      type: document.getElementById('editTxType').value,
-      date: document.getElementById('editTxDate').value,
-      amount: parseFloat(document.getElementById('editTxAmount').value),
-      category: document.getElementById('editTxCategory').value,
-      method: document.getElementById('editTxMethod').value,
-      ref: document.getElementById('editTxRef').value.trim(),
-      note: document.getElementById('editTxNote').value.trim()
-    });
-    saveLocal(); closeModal('editTxModal'); renderAll(); showToast('تم التعديل');
+    Object.assign(t, { type: document.getElementById('editTxType').value, date: document.getElementById('editTxDate').value, amount: parseFloat(document.getElementById('editTxAmount').value), category: document.getElementById('editTxCategory').value, method: document.getElementById('editTxMethod').value, ref: document.getElementById('editTxRef').value.trim(), note: document.getElementById('editTxNote').value.trim() });
+    saveLocal(); syncQuietly(); closeModal('editTxModal'); renderAll(); showToast('تم التعديل');
   }
   function deleteTransaction(id) {
     if (!confirm('حذف هذه الحركة نهائياً؟')) return;
     const target = state.projects.find(x => x.id === state.currentProjectId);
     target.transactions = target.transactions.filter(x => x.id !== id);
-    saveLocal(); renderAll();
+    saveLocal(); syncQuietly(); renderAll();
   }
 
   function saveContractor(e) {
     e.preventDefault();
     const target = state.projects.find(x => x.id === state.currentProjectId);
-    target.contractors.push({
-      id: uid('con'),
-      project_id: target.id,
-      name: document.getElementById('cName').value.trim(),
-      role: document.getElementById('cRole').value.trim(),
-      phone: document.getElementById('cPhone').value.trim(),
-      budget: parseFloat(document.getElementById('cBudget').value) || 0
-    });
+    target.contractors.push({ id: uid('con'), project_id: target.id, name: document.getElementById('cName').value.trim(), role: document.getElementById('cRole').value.trim(), phone: document.getElementById('cPhone').value.trim(), budget: parseFloat(document.getElementById('cBudget').value) || 0 });
     saveLocal(); e.target.reset(); closeModal('addContractorModal'); renderAll(); showToast('تم إضافة المقاول');
   }
   function openContractorDetail(id) {
-    activeContractorId = id;
-    const p = getProject();
+    activeContractorId = id; const p = getProject();
     const c = p.contractors.find(x => x.id === id); if (!c) return;
     const pays = p.transactions.filter(t => t.contractor_id === id && t.type === 'expense');
     const paid = pays.reduce((s, t) => s + t.amount, 0);
@@ -734,19 +698,8 @@
     e.preventDefault();
     const target = state.projects.find(x => x.id === state.currentProjectId);
     const c = target.contractors.find(x => x.id === activeContractorId);
-    target.transactions.push({
-      id: uid('tx'),
-      project_id: target.id,
-      contractor_id: c.id,
-      type: 'expense',
-      date: document.getElementById('cpDate').value,
-      amount: parseFloat(document.getElementById('cpAmount').value),
-      category: 'دفعات مقاولين',
-      method: document.getElementById('cpMethod').value,
-      ref: document.getElementById('cpRef').value.trim(),
-      note: `${c.name} - ${document.getElementById('cpNote').value.trim()}`
-    });
-    saveLocal(); e.target.reset(); setDefaultDate(); renderAll(); openContractorDetail(c.id); showToast('تم تسجيل الدفعة');
+    target.transactions.push({ id: uid('tx'), project_id: target.id, contractor_id: c.id, type: 'expense', date: document.getElementById('cpDate').value, amount: parseFloat(document.getElementById('cpAmount').value), category: 'دفعات مقاولين', method: document.getElementById('cpMethod').value, ref: document.getElementById('cpRef').value.trim(), note: `${c.name} - ${document.getElementById('cpNote').value.trim()}` });
+    saveLocal(); syncQuietly(); e.target.reset(); setDefaultDate(); renderAll(); openContractorDetail(c.id); showToast('تم تسجيل الدفعة');
   }
   function deleteCurrentContractor() {
     if (!confirm('حذف المقاول؟')) return;
@@ -789,8 +742,7 @@
       return `<div class="c-card" onclick="openContractorDetail('${c.id}')"><div style="display:flex;justify-content:space-between;"><strong>👷 ${c.name}</strong><span class="c-tag">${c.role}</span></div><div style="margin-top:8px;font-size:0.88rem;">المدفوع: <strong>${fmt(paid)}</strong> / الاتفاق: <strong>${fmt(c.budget)}</strong></div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div></div>`;
     }).join('') || '<div class="empty">لا يوجد مقاولون في هذا المشروع</div>';
 
-    renderLedger(rows);
-    onCategoryChange();
+    renderLedger(rows); onCategoryChange();
   }
 
   function renderLedger(rows) {
@@ -815,21 +767,6 @@
   }
 
   function toggleTheme() { state.dark = !state.dark; document.body.classList.toggle('dark', state.dark); saveLocal(); if (document.getElementById('tab-analytics').classList.contains('active')) renderAnalytics(); }
-  function exportBackupJSON() {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
-    a.download = `accounts-backup-${new Date().toISOString().slice(0,10)}.json`;
-    a.click();
-  }
-  function importBackupJSON(e) {
-    const f = e.target.files && e.target.files[0]; if (!f) return;
-    const r = new FileReader();
-    r.onload = () => {
-      try { sanitizeState(JSON.parse(r.result)); document.body.classList.toggle('dark', state.dark); fillCategories(); renderAll(); showToast('تمت استعادة النسخة الاحتياطية'); }
-      catch (err) { showToast('ملف غير صالح'); }
-    };
-    r.readAsText(f); e.target.value = '';
-  }
   function exportCSV() {
     const p = getProject();
     let csv = '\uFEFFم,البيان,دائن,مدين,تاريخ,التصنيف,الطريقة,السند\n';
@@ -841,8 +778,19 @@
     const inc = p.transactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
     const exp = p.transactions.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
     let run = 0;
-    const rows = [...p.transactions].sort((a,b) => String(a.date).localeCompare(String(b.date))).map((t, i) => { run += t.type === 'income' ? t.amount : -t.amount; return `<tr><td>${i+1}</td><td>${t.note}</td><td>${t.type==='income'?fmt(t.amount):''}</td><td>${t.type==='expense'?fmt(t.amount):''}</td><td>${fmt(run)}</td><td>${t.date}</td><td>${t.category}</td></tr>`; }).join('');
-    document.getElementById('printSheet').innerHTML = `<div class="pr-head"><div><strong>م. عمرو زيدان — ${p.name}</strong></div><div>${new Date().toLocaleDateString('ar-EG')}</div></div><div class="pr-boxes"><div class="pr-box"><span>الإجمالي (دائن)</span><strong>${fmt(inc)}</strong></div><div class="pr-box"><span>مدفوع (مدين)</span><strong>${fmt(exp)}</strong></div><div class="pr-box"><span>الباقي (الحساب)</span><strong>${fmt(inc-exp)}</strong></div></div><table><thead><tr><th>م</th><th>البيان</th><th>دائن</th><th>مدين</th><th>الحساب</th><th>تاريخ</th><th>التصنيف</th></tr></thead><tbody>${rows || '<tr><td colspan="7">لا توجد حركات</td></tr>'}</tbody></table>`;
+    const rows = [...p.transactions].sort((a,b) => String(a.date).localeCompare(String(b.date))).map((t, i) => { run += t.type === 'income' ? t.amount : -t.amount; return `<tr><td>${i+1}</td><td>${t.note}</td><td>${t.type==='income'?fmt(t.amount):''}</td><td>${t.type==='expense'?fmt(t.amount):''}</td><td>${fmt(run)}</td><td>${t.date}</td><td>${t.category}</td><td>${t.method||'كاش'}</td></tr>`; }).join('');
+    document.getElementById('printSheet').innerHTML = `
+      <div class="pr-head">
+        <div><div class="pr-brand">م. عمرو زيدان</div><div class="pr-sub">كشف حساب المشروع: ${p.name}${p.location ? ' — ' + p.location : ''}</div></div>
+        <div class="pr-sub">تاريخ الطباعة: ${new Date().toLocaleDateString('ar-EG')}</div>
+      </div>
+      <div class="pr-boxes">
+        <div class="pr-box"><span>الإجمالي (دائن)</span><strong>${fmt(inc)}</strong></div>
+        <div class="pr-box"><span>مدفوع (مدين)</span><strong>${fmt(exp)}</strong></div>
+        <div class="pr-box"><span>الباقي (الحساب)</span><strong>${fmt(inc-exp)}</strong></div>
+      </div>
+      <table><thead><tr><th>م</th><th>البيان</th><th>دائن</th><th>مدين</th><th>الحساب</th><th>تاريخ</th><th>التصنيف</th><th>الطريقة</th></tr></thead><tbody>${rows || '<tr><td colspan="8" class="empty">لا توجد حركات</td></tr>'}</tbody></table>
+      <div class="pr-foot"><span>عدد الحركات: ${p.transactions.length}</span><span>اعتماد الإدارة الهندسية</span></div>`;
     window.print();
   }
   function setDefaultDate() { const d = new Date().toISOString().slice(0,10); document.getElementById('txDate').value = d; document.getElementById('cpDate').value = d; }
