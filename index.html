@@ -111,7 +111,7 @@
     .topbar-inner { max-width: 1180px; margin: auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
     .brand-title { margin: 0; font-size: 1.28rem; font-weight: 800; }
     .brand-sub { font-size: 0.8rem; color: #cbd5e1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .sync-pill { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.18); padding: 2px 10px; border-radius: 99px; font-size: 0.75rem; font-weight: 700; }
+    .db-pill { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.18); padding: 2px 10px; border-radius: 99px; font-size: 0.75rem; font-weight: 700; }
     .top-actions { display: flex; gap: 7px; flex-wrap: wrap; }
 
     .container { max-width: 1180px; margin: 18px auto 0; padding: 0 16px; }
@@ -197,8 +197,6 @@
     th, td { padding: 11px; text-align: right; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
     th { background: var(--surface-2); color: var(--muted); font-weight: 800; }
     .badge { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 0.76rem; font-weight: 800; }
-    .b-in { background: var(--emerald-bg); color: var(--emerald); }
-    .b-out { background: var(--rose-bg); color: var(--rose); }
     .b-pay { background: var(--copper-bg); color: var(--copper); }
     .row-actions { display: flex; gap: 6px; }
     .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; }
@@ -234,7 +232,7 @@
   <div class="lock-card">
     <div style="font-size:0.8rem;color:#93c5fd;font-weight:800;">دخول آمن • حسابات المشروعات</div>
     <h2 style="margin:6px 0 2px;">م. عمرو زيدان</h2>
-    <p style="margin:0 0 8px;font-size:0.84rem;color:#94a3b8;">أدخل رمز المرور (2370)</p>
+    <p style="margin:0 0 8px;font-size:0.84rem;color:#94a3b8;">أدخل رمز المرور</p>
     <div class="pin-dots" id="pinDots">
       <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
     </div>
@@ -256,14 +254,14 @@
       <h1 class="brand-title">م. عمرو زيدان</h1>
       <div class="brand-sub">
         <span>حسابات المشروعات والمقاولين</span>
-        <span class="sync-pill" id="syncStatus">الشيت: جاهز</span>
+        <span class="db-pill" id="dbPill">قاعدة بيانات مستقلة</span>
       </div>
     </div>
     <div class="top-actions">
       <button class="btn btn-glass btn-sm" onclick="openCatModal()">⚙️ البنود</button>
-      <button class="btn btn-glass btn-sm" onclick="pullFromSheet(true)">📥 سحب من الشيت</button>
-      <button class="btn btn-glass btn-sm" onclick="pushToSheet(true)">📤 إرسال للشيت</button>
-      <a class="btn btn-glass btn-sm" id="sheetLinkBtn" href="#" target="_blank" style="display:none;">📄 فتح الشيت</a>
+      <button class="btn btn-glass btn-sm" onclick="exportBackupJSON()">💾 نسخة احتياطية</button>
+      <button class="btn btn-glass btn-sm" onclick="document.getElementById('restoreInput').click()">📂 استعادة</button>
+      <input type="file" id="restoreInput" accept=".json" style="display:none;" onchange="importBackupJSON(event)" />
       <button class="btn btn-glass btn-sm" onclick="exportCSV()">📥 CSV</button>
       <button class="btn btn-glass btn-sm" onclick="printA4()">🖨️ طباعة A4</button>
       <button class="btn btn-glass btn-sm" onclick="toggleTheme()" id="themeBtn">🌙 ليلي</button>
@@ -278,10 +276,11 @@
       <label for="projectSelect" style="font-weight:800;">المشروع:</label>
       <select id="projectSelect" onchange="switchProject(this.value)"></select>
       <span class="project-meta-tag" id="projectLocationBadge" style="display:none;"></span>
+      <span class="project-meta-tag" id="projectCountBadge">0 حركة</span>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button class="btn btn-primary btn-sm" onclick="openProjectModal('create')">➕ مشروع جديد</button>
-      <button class="btn btn-outline btn-sm" onclick="openProjectModal('edit')">✏️ تعديل / روابط الشيت</button>
+      <button class="btn btn-outline btn-sm" onclick="openProjectModal('edit')">✏️ تعديل</button>
       <button class="btn btn-danger btn-sm" onclick="deleteProject()">🗑️ حذف</button>
     </div>
   </section>
@@ -306,7 +305,7 @@
   <section id="tab-home" class="tab-panel active">
     <div class="card">
       <div class="card-head">
-        <h2>أحدث الحركات</h2>
+        <h2>أحدث حركات المشروع</h2>
         <div style="display:flex;gap:8px;">
           <button class="btn btn-outline btn-sm" onclick="exportCSV()">📥 CSV</button>
           <button class="btn btn-primary btn-sm" onclick="openTab('add')">➕ إضافة حركة</button>
@@ -324,7 +323,7 @@
   <section id="tab-contractors" class="tab-panel">
     <div class="card">
       <div class="card-head">
-        <h2>👷 المقاولين</h2>
+        <h2>👷 مقاولي المشروع</h2>
         <button class="btn btn-primary btn-sm" onclick="openModal('addContractorModal')">➕ إضافة مقاول</button>
       </div>
       <div class="contractors-grid" id="contractorsGrid"></div>
@@ -336,7 +335,7 @@
       <div class="card-head"><h2>➕ تسجيل حركة جديدة</h2></div>
       <form id="txForm" onsubmit="saveTransaction(event)">
         <div class="form-grid">
-          <div class="field"><label>النوع</label><select id="txType" onchange="onTxTypeChange()"><option value="expense">مصروف (مدين)</option><option value="income">تحصيل / دفعة (دائن)</option></select></div>
+          <div class="field"><label>النوع</label><select id="txType" onchange="onCategoryChange()"><option value="expense">مصروف (مدين)</option><option value="income">تحصيل / دفعة (دائن)</option></select></div>
           <div class="field"><label>التاريخ</label><input type="date" id="txDate" required /></div>
           <div class="field"><label>المبلغ</label><input type="number" id="txAmount" min="1" step="any" required /></div>
           <div class="field"><label>التصنيف</label><select id="txCategory" onchange="onCategoryChange()"></select></div>
@@ -345,14 +344,14 @@
           <div class="field"><label>رقم السند / المرجع</label><input type="text" id="txRef" /></div>
           <div class="field full"><label>البيان</label><input type="text" id="txNote" required /></div>
         </div>
-        <div style="margin-top:16px;"><button type="submit" class="btn btn-primary">💾 حفظ ومزامنة مع الشيت</button></div>
+        <div style="margin-top:16px;"><button type="submit" class="btn btn-primary">💾 حفظ في المشروع</button></div>
       </form>
     </div>
   </section>
 
   <section id="tab-ledger" class="tab-panel">
     <div class="card">
-      <div class="card-head"><h2>📋 كشف الحساب</h2><button class="btn btn-primary btn-sm" onclick="printA4()">🖨️ طباعة A4</button></div>
+      <div class="card-head"><h2>📋 كشف حساب المشروع</h2><button class="btn btn-primary btn-sm" onclick="printA4()">🖨️ طباعة A4</button></div>
       <div class="filters">
         <input type="text" id="filterSearch" placeholder="بحث في البيان أو التصنيف أو السند..." oninput="renderLedger()" />
         <select id="filterType" onchange="renderLedger()"><option value="all">الكل</option><option value="income">دائن / تحصيل</option><option value="expense">مدين / مصروف</option></select>
@@ -384,21 +383,18 @@
       <button type="button" class="btn btn-success btn-sm" onclick="addCat()">إضافة</button>
     </div>
     <div id="catList"></div>
-    <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+    <div style="margin-top:12px;display:flex;justify-content:flex-end;">
       <button type="button" class="btn btn-outline btn-sm" onclick="resetCats()">استعادة الافتراضي</button>
-      <button type="button" class="btn btn-primary btn-sm" onclick="pushToSheet(true)">📤 تحديث القائمة في الشيت</button>
     </div>
   </div>
 </div>
 
 <div class="modal-bg" id="projectModal">
-  <div class="modal" style="max-width:540px;">
+  <div class="modal" style="max-width:500px;">
     <div class="card-head"><h2 id="projectModalTitle">🏗️ مشروع</h2><button class="btn btn-outline btn-sm" onclick="closeModal('projectModal')">✖</button></div>
     <form onsubmit="submitProjectForm(event)">
       <div class="field" style="margin-bottom:12px;"><label>اسم المشروع</label><input type="text" id="pmName" required /></div>
-      <div class="field" style="margin-bottom:12px;"><label>الموقع</label><input type="text" id="pmLocation" /></div>
-      <div class="field" style="margin-bottom:12px;"><label>رابط Google Sheet (لفتح الشيت مباشرة)</label><input type="url" id="pmSheetUrl" placeholder="https://docs.google.com/spreadsheets/d/..." /></div>
-      <div class="field" style="margin-bottom:16px;"><label>رابط Apps Script Web App (exec للمزامنة)</label><input type="url" id="pmExecUrl" placeholder="https://script.google.com/macros/s/.../exec" /></div>
+      <div class="field" style="margin-bottom:16px;"><label>الموقع</label><input type="text" id="pmLocation" /></div>
       <div style="display:flex;gap:8px;justify-content:flex-end;"><button type="button" class="btn btn-outline" onclick="closeModal('projectModal')">إلغاء</button><button type="submit" class="btn btn-primary">💾 حفظ</button></div>
     </form>
   </div>
@@ -460,28 +456,94 @@
 </div>
 
 <script>
-  const DEFAULT_EXEC_URL = 'https://script.google.com/macros/s/AKfycbwXO48PQdDlDkyE46yEhg_joc22Zsb6X7Y6w_YGBr0CBGYi_rQB_2gO_AZxvQL8H-wU/exec';
   const SECRET_PIN = '2370';
-  const STORAGE_KEY = 'amr_zidan_full_sheet_v1';
-  const SESSION_KEY = 'amr_zidan_full_session';
+  const STORAGE_KEY = 'amr_zidan_isolated_db_v1';
+  const SESSION_KEY = 'amr_zidan_isolated_session';
   const DEFAULT_CATS = ['دفعة','دفعات مقاولين','طلبات سباكة','طلبات كهرباء','مشتريات وخامات','يوميات','أعمال ميدانية','مصاريف إدارية','مستخلصات','عهد ومهمات','مصروفات هندسية','تراخيص ورسوم','نقل وانتقالات','تحصيلات عملاء','دفعة مقدمة','مستخلص جاري','إيرادات أخرى','أخرى'];
 
   let pinDigits = '', projectModalMode = 'create', activeContractorId = null, chartExp = null, chartCmp = null;
   let state = {
-    currentProjectId: 'proj_main',
+    currentProjectId: 'proj_1',
     dark: false,
     categories: DEFAULT_CATS.slice(),
-    projects: [{ id: 'proj_main', name: 'مشروع جديد', location: '', sheet_url: '', exec_url: DEFAULT_EXEC_URL, contractors: [], transactions: [] }]
+    projects: [
+      { id: 'proj_1', name: 'المشروع الأول', location: '', contractors: [], transactions: [] }
+    ]
   };
 
   const uid = p => `${p}_${Date.now()}_${Math.random().toString(36).slice(2,6)}`;
   const fmt = n => Number(n || 0).toLocaleString('en-US');
-  const getProject = () => state.projects.find(p => p.id === state.currentProjectId) || state.projects[0];
   const openModal = id => document.getElementById(id).classList.add('open');
   const closeModal = id => document.getElementById(id).classList.remove('open');
-  const setStatus = t => document.getElementById('syncStatus').textContent = t;
   const saveLocal = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  function showToast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2400); }
+  function showToast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2200); }
+
+  function sanitizeState(raw) {
+    if (!raw || !Array.isArray(raw.projects) || !raw.projects.length) return;
+    const validIds = new Set(raw.projects.map(p => p.id));
+    const seenTx = new Set();
+    const seenCon = new Set();
+
+    state.projects = raw.projects.map(p => ({
+      id: String(p.id),
+      name: String(p.name || 'مشروع'),
+      location: String(p.location || ''),
+      contractors: [],
+      transactions: []
+    }));
+
+    const mapById = new Map(state.projects.map(p => [p.id, p]));
+
+    raw.projects.forEach(p => {
+      const target = mapById.get(String(p.id));
+      (p.contractors || []).forEach(c => {
+        if (!c || !c.id || seenCon.has(c.id)) return;
+        const ownerId = (c.project_id && validIds.has(c.project_id)) ? c.project_id : p.id;
+        seenCon.add(c.id);
+        mapById.get(ownerId).contractors.push({
+          id: c.id,
+          project_id: ownerId,
+          name: String(c.name || ''),
+          role: String(c.role || ''),
+          phone: String(c.phone || ''),
+          budget: Number(c.budget || 0)
+        });
+      });
+
+      (p.transactions || []).forEach(t => {
+        if (!t || !t.id || seenTx.has(t.id)) return;
+        const ownerId = (t.project_id && validIds.has(t.project_id)) ? t.project_id : p.id;
+        seenTx.add(t.id);
+        const validConIds = new Set(mapById.get(ownerId).contractors.map(c => c.id));
+        mapById.get(ownerId).transactions.push({
+          id: t.id,
+          project_id: ownerId,
+          contractor_id: (t.contractor_id && validConIds.has(t.contractor_id)) ? t.contractor_id : null,
+          type: t.type === 'income' ? 'income' : 'expense',
+          date: String(t.date || '').slice(0, 10),
+          amount: Number(t.amount || 0),
+          category: String(t.category || 'أخرى'),
+          method: String(t.method || 'كاش'),
+          ref: String(t.ref || ''),
+          note: String(t.note || '')
+        });
+      });
+    });
+
+    state.currentProjectId = validIds.has(raw.currentProjectId) ? raw.currentProjectId : state.projects[0].id;
+    state.dark = !!raw.dark;
+    if (Array.isArray(raw.categories) && raw.categories.length) state.categories = raw.categories.map(String);
+    saveLocal();
+  }
+
+  function getProject() {
+    const p = state.projects.find(x => x.id === state.currentProjectId) || state.projects[0];
+    return {
+      ...p,
+      contractors: (p.contractors || []).filter(c => c.project_id === p.id),
+      transactions: (p.transactions || []).filter(t => t.project_id === p.id)
+    };
+  }
 
   function renderPinDots(mode = '') {
     document.querySelectorAll('#pinDots .pin-dot').forEach((d, i) => {
@@ -496,9 +558,9 @@
       if (pinDigits === SECRET_PIN) {
         localStorage.setItem(SESSION_KEY, String(Date.now() + 3600000));
         renderPinDots('success');
-        setTimeout(() => { document.getElementById('lockScreen').classList.add('hide'); document.body.classList.remove('locked'); pinDigits = ''; renderPinDots(); renderAll(); pullFromSheet(false); }, 180);
+        setTimeout(() => { document.getElementById('lockScreen').classList.add('hide'); document.body.classList.remove('locked'); pinDigits = ''; renderPinDots(); renderAll(); }, 180);
       } else {
-        document.getElementById('pinError').textContent = 'الرمز غير صحيح (2370)';
+        document.getElementById('pinError').textContent = 'الرمز غير صحيح';
         setTimeout(() => { pinDigits = ''; renderPinDots(); }, 350);
       }
     }
@@ -513,13 +575,12 @@
     document.getElementById('filterCategory').innerHTML = '<option value="all">كل التصنيفات</option>' + cats.map(c => `<option value="${c}">${c}</option>`).join('');
     onCategoryChange();
   }
-  function onTxTypeChange() { onCategoryChange(); }
   function onCategoryChange() {
     const cat = document.getElementById('txCategory').value, p = getProject();
     const wrap = document.getElementById('txContractorWrap');
     if (cat === 'دفعات مقاولين') {
       wrap.style.display = 'flex';
-      document.getElementById('txContractor').innerHTML = (p.contractors || []).map(c => `<option value="${c.id}">${c.name}</option>`).join('') || '<option value="">أضف مقاولاً أولاً</option>';
+      document.getElementById('txContractor').innerHTML = p.contractors.map(c => `<option value="${c.id}">${c.name}</option>`).join('') || '<option value="">أضف مقاولاً أولاً</option>';
     } else wrap.style.display = 'none';
   }
 
@@ -546,42 +607,53 @@
     saveLocal(); fillCategories(); openCatModal();
   }
   function delCat(i) { state.categories.splice(i, 1); saveLocal(); fillCategories(); openCatModal(); }
-  function resetCats() { state.categories = DEFAULT_CATS.slice(); saveLocal(); fillCategories(); openCatModal(); showToast('تمت استعادة البنود الافتراضية'); }
+  function resetCats() { state.categories = DEFAULT_CATS.slice(); saveLocal(); fillCategories(); openCatModal(); showToast('تمت استعادة البنود'); }
 
   function openProjectModal(mode) {
     projectModalMode = mode; const p = getProject();
-    document.getElementById('projectModalTitle').textContent = mode === 'create' ? '🏗️ مشروع جديد' : '✏️ تعديل المشروع وروابط الشيت';
+    document.getElementById('projectModalTitle').textContent = mode === 'create' ? '🏗️ مشروع جديد' : '✏️ تعديل المشروع';
     document.getElementById('pmName').value = mode === 'create' ? '' : p.name;
     document.getElementById('pmLocation').value = mode === 'create' ? '' : (p.location || '');
-    document.getElementById('pmSheetUrl').value = mode === 'create' ? '' : (p.sheet_url || '');
-    document.getElementById('pmExecUrl').value = mode === 'create' ? DEFAULT_EXEC_URL : (p.exec_url || DEFAULT_EXEC_URL);
     openModal('projectModal');
   }
   function submitProjectForm(e) {
     e.preventDefault();
     const name = document.getElementById('pmName').value.trim();
     const location = document.getElementById('pmLocation').value.trim();
-    const sheet_url = document.getElementById('pmSheetUrl').value.trim();
-    const exec_url = document.getElementById('pmExecUrl').value.trim() || DEFAULT_EXEC_URL;
     if (projectModalMode === 'create') {
-      const p = { id: uid('proj'), name, location, sheet_url, exec_url, contractors: [], transactions: [] };
-      state.projects.push(p); state.currentProjectId = p.id;
+      const id = uid('proj');
+      state.projects.push({ id, name, location, contractors: [], transactions: [] });
+      state.currentProjectId = id;
     } else {
-      const p = getProject(); Object.assign(p, { name, location, sheet_url, exec_url });
+      const target = state.projects.find(x => x.id === state.currentProjectId);
+      target.name = name; target.location = location;
     }
     saveLocal(); closeModal('projectModal'); renderAll(); showToast('تم حفظ المشروع');
   }
-  function switchProject(id) { state.currentProjectId = id; saveLocal(); renderAll(); }
+  function switchProject(id) {
+    state.currentProjectId = id;
+    saveLocal();
+    document.getElementById('filterSearch').value = '';
+    document.getElementById('filterType').value = 'all';
+    document.getElementById('filterCategory').value = 'all';
+    document.getElementById('filterMethod').value = 'all';
+    renderAll();
+    if (document.getElementById('tab-analytics').classList.contains('active')) renderAnalytics();
+  }
   function deleteProject() {
-    if (state.projects.length <= 1 || !confirm('حذف المشروع؟')) return;
+    if (state.projects.length <= 1 || !confirm('حذف المشروع وجميع حركاته ومقاوليه؟')) return;
     state.projects = state.projects.filter(p => p.id !== state.currentProjectId);
-    state.currentProjectId = state.projects[0].id; saveLocal(); renderAll();
+    state.currentProjectId = state.projects[0].id;
+    saveLocal(); renderAll();
   }
 
-  async function saveTransaction(e) {
-    e.preventDefault(); const p = getProject(), cat = document.getElementById('txCategory').value;
-    p.transactions.push({
+  function saveTransaction(e) {
+    e.preventDefault();
+    const target = state.projects.find(x => x.id === state.currentProjectId);
+    const cat = document.getElementById('txCategory').value;
+    target.transactions.push({
       id: uid('tx'),
+      project_id: target.id,
       contractor_id: cat === 'دفعات مقاولين' ? (document.getElementById('txContractor').value || null) : null,
       type: document.getElementById('txType').value,
       date: document.getElementById('txDate').value,
@@ -592,12 +664,13 @@
       note: document.getElementById('txNote').value.trim()
     });
     saveLocal(); e.target.reset(); setDefaultDate(); fillCategories(); renderAll();
-    await pushToSheet(true);
+    showToast('تم حفظ الحركة في المشروع الحالي');
     openTab('ledger');
   }
 
   function openEditTx(id) {
-    const t = getProject().transactions.find(x => x.id === id); if (!t) return;
+    const target = state.projects.find(x => x.id === state.currentProjectId);
+    const t = target.transactions.find(x => x.id === id); if (!t) return;
     document.getElementById('editTxId').value = t.id;
     document.getElementById('editTxType').value = t.type;
     document.getElementById('editTxDate').value = t.date;
@@ -608,24 +681,45 @@
     document.getElementById('editTxNote').value = t.note || '';
     openModal('editTxModal');
   }
-  async function saveEditTx(e) {
-    e.preventDefault(); const t = getProject().transactions.find(x => x.id === document.getElementById('editTxId').value); if (!t) return;
-    Object.assign(t, { type: document.getElementById('editTxType').value, date: document.getElementById('editTxDate').value, amount: parseFloat(document.getElementById('editTxAmount').value), category: document.getElementById('editTxCategory').value, method: document.getElementById('editTxMethod').value, ref: document.getElementById('editTxRef').value.trim(), note: document.getElementById('editTxNote').value.trim() });
-    saveLocal(); closeModal('editTxModal'); renderAll(); await pushToSheet(true);
+  function saveEditTx(e) {
+    e.preventDefault();
+    const target = state.projects.find(x => x.id === state.currentProjectId);
+    const t = target.transactions.find(x => x.id === document.getElementById('editTxId').value); if (!t) return;
+    Object.assign(t, {
+      type: document.getElementById('editTxType').value,
+      date: document.getElementById('editTxDate').value,
+      amount: parseFloat(document.getElementById('editTxAmount').value),
+      category: document.getElementById('editTxCategory').value,
+      method: document.getElementById('editTxMethod').value,
+      ref: document.getElementById('editTxRef').value.trim(),
+      note: document.getElementById('editTxNote').value.trim()
+    });
+    saveLocal(); closeModal('editTxModal'); renderAll(); showToast('تم التعديل');
   }
-  async function deleteTransaction(id) {
+  function deleteTransaction(id) {
     if (!confirm('حذف هذه الحركة نهائياً؟')) return;
-    const p = getProject(); p.transactions = p.transactions.filter(x => x.id !== id);
-    saveLocal(); renderAll(); await pushToSheet(true);
+    const target = state.projects.find(x => x.id === state.currentProjectId);
+    target.transactions = target.transactions.filter(x => x.id !== id);
+    saveLocal(); renderAll();
   }
 
   function saveContractor(e) {
     e.preventDefault();
-    getProject().contractors.push({ id: uid('con'), name: document.getElementById('cName').value.trim(), role: document.getElementById('cRole').value.trim(), phone: document.getElementById('cPhone').value.trim(), budget: parseFloat(document.getElementById('cBudget').value) || 0 });
+    const target = state.projects.find(x => x.id === state.currentProjectId);
+    target.contractors.push({
+      id: uid('con'),
+      project_id: target.id,
+      name: document.getElementById('cName').value.trim(),
+      role: document.getElementById('cRole').value.trim(),
+      phone: document.getElementById('cPhone').value.trim(),
+      budget: parseFloat(document.getElementById('cBudget').value) || 0
+    });
     saveLocal(); e.target.reset(); closeModal('addContractorModal'); renderAll(); showToast('تم إضافة المقاول');
   }
   function openContractorDetail(id) {
-    activeContractorId = id; const p = getProject(), c = p.contractors.find(x => x.id === id); if (!c) return;
+    activeContractorId = id;
+    const p = getProject();
+    const c = p.contractors.find(x => x.id === id); if (!c) return;
     const pays = p.transactions.filter(t => t.contractor_id === id && t.type === 'expense');
     const paid = pays.reduce((s, t) => s + t.amount, 0);
     document.getElementById('cmName').textContent = '👷 ' + c.name;
@@ -636,51 +730,29 @@
     document.getElementById('cmPaymentsBody').innerHTML = pays.map(t => `<tr><td>${t.date}</td><td>${fmt(t.amount)}</td><td>${t.method||'كاش'}</td><td>${t.ref||'-'}</td><td>${t.note}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">لا توجد دفعات</td></tr>';
     openModal('contractorModal');
   }
-  async function saveContractorPayment(e) {
-    e.preventDefault(); const p = getProject(), c = p.contractors.find(x => x.id === activeContractorId);
-    p.transactions.push({ id: uid('tx'), contractor_id: c.id, type: 'expense', date: document.getElementById('cpDate').value, amount: parseFloat(document.getElementById('cpAmount').value), category: 'دفعات مقاولين', method: document.getElementById('cpMethod').value, ref: document.getElementById('cpRef').value.trim(), note: `${c.name} - ${document.getElementById('cpNote').value.trim()}` });
-    saveLocal(); e.target.reset(); setDefaultDate(); renderAll(); openContractorDetail(c.id); await pushToSheet(true);
+  function saveContractorPayment(e) {
+    e.preventDefault();
+    const target = state.projects.find(x => x.id === state.currentProjectId);
+    const c = target.contractors.find(x => x.id === activeContractorId);
+    target.transactions.push({
+      id: uid('tx'),
+      project_id: target.id,
+      contractor_id: c.id,
+      type: 'expense',
+      date: document.getElementById('cpDate').value,
+      amount: parseFloat(document.getElementById('cpAmount').value),
+      category: 'دفعات مقاولين',
+      method: document.getElementById('cpMethod').value,
+      ref: document.getElementById('cpRef').value.trim(),
+      note: `${c.name} - ${document.getElementById('cpNote').value.trim()}`
+    });
+    saveLocal(); e.target.reset(); setDefaultDate(); renderAll(); openContractorDetail(c.id); showToast('تم تسجيل الدفعة');
   }
   function deleteCurrentContractor() {
     if (!confirm('حذف المقاول؟')) return;
-    const p = getProject(); p.contractors = p.contractors.filter(x => x.id !== activeContractorId);
+    const target = state.projects.find(x => x.id === state.currentProjectId);
+    target.contractors = target.contractors.filter(x => x.id !== activeContractorId);
     saveLocal(); closeModal('contractorModal'); renderAll();
-  }
-
-  function pullFromSheet(notify) {
-    const p = getProject(), url = p.exec_url || DEFAULT_EXEC_URL;
-    if (!url) return notify && showToast('أضف رابط Apps Script أولاً');
-    setStatus('الشيت: جارٍ السحب...');
-    const cb = 'cb_' + Date.now();
-    const s = document.createElement('script');
-    window[cb] = (data) => {
-      delete window[cb]; s.remove();
-      if (data && data.ok && Array.isArray(data.rows)) {
-        p.transactions = data.rows.map((r, i) => ({ id: r.id || ('sh_' + i), type: r.type, amount: Number(r.amount || 0), date: r.date, category: r.category || 'أخرى', method: r.method || 'كاش', ref: r.ref || '', note: r.note || '' }));
-        if (Array.isArray(data.categories) && data.categories.length) state.categories = data.categories;
-        saveLocal(); fillCategories(); renderAll();
-        setStatus('الشيت: متزامن');
-        if (notify) showToast('تم سحب البيانات من الشيت');
-      }
-    };
-    s.src = `${url}${url.includes('?') ? '&' : '?'}callback=${cb}&t=${Date.now()}`;
-    s.onerror = () => { delete window[cb]; s.remove(); setStatus('الشيت: تحقق من النشر'); if (notify) showToast('تعذر السحب من الشيت'); };
-    document.body.appendChild(s);
-  }
-
-  async function pushToSheet(notify) {
-    const p = getProject(), url = p.exec_url || DEFAULT_EXEC_URL;
-    if (!url) return notify && showToast('أضف رابط Apps Script أولاً');
-    setStatus('الشيت: جارٍ الإرسال...');
-    try {
-      await fetch(url, {
-        method: 'POST', mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'push', rows: p.transactions, categories: state.categories })
-      });
-      setStatus('الشيت: تم الإرسال');
-      if (notify) showToast('تم إرسال البيانات للشيت');
-    } catch (e) { setStatus('الشيت: خطأ إرسال'); if (notify) showToast('فشل الإرسال للشيت'); }
   }
 
   function openTab(id, btn) {
@@ -696,8 +768,7 @@
     document.getElementById('projectSelect').innerHTML = state.projects.map(x => `<option value="${x.id}" ${x.id===p.id?'selected':''}>${x.name}</option>`).join('');
     const loc = document.getElementById('projectLocationBadge');
     if (p.location) { loc.textContent = '📍 ' + p.location; loc.style.display = 'inline-block'; } else loc.style.display = 'none';
-    const sb = document.getElementById('sheetLinkBtn');
-    if (p.sheet_url) { sb.href = p.sheet_url; sb.style.display = 'inline-flex'; } else sb.style.display = 'none';
+    document.getElementById('projectCountBadge').textContent = `${p.transactions.length} حركة`;
 
     const inc = p.transactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
     const exp = p.transactions.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
@@ -710,14 +781,16 @@
 
     let run = 0;
     const rows = [...p.transactions].sort((a,b) => String(a.date).localeCompare(String(b.date))).map((t, i) => { run += t.type === 'income' ? t.amount : -t.amount; return { ...t, no: i + 1, run }; });
-    document.getElementById('recentTxBody').innerHTML = rows.slice(-6).reverse().map(t => `<tr><td>${t.no}</td><td>${t.note}</td><td style="color:var(--emerald);">${t.type==='income'?fmt(t.amount):''}</td><td style="color:var(--rose);">${t.type==='expense'?fmt(t.amount):''}</td><td><strong>${fmt(t.run)}</strong></td><td>${t.date}</td><td>${t.category}</td><td><span class="badge b-pay">${t.method||'كاش'}</span></td></tr>`).join('') || '<tr><td colspan="8" class="empty">لا توجد حركات</td></tr>';
+    document.getElementById('recentTxBody').innerHTML = rows.slice(-6).reverse().map(t => `<tr><td>${t.no}</td><td>${t.note}</td><td style="color:var(--emerald);">${t.type==='income'?fmt(t.amount):''}</td><td style="color:var(--rose);">${t.type==='expense'?fmt(t.amount):''}</td><td><strong>${fmt(t.run)}</strong></td><td>${t.date}</td><td>${t.category}</td><td><span class="badge b-pay">${t.method||'كاش'}</span></td></tr>`).join('') || '<tr><td colspan="8" class="empty">لا توجد حركات في هذا المشروع</td></tr>';
 
     document.getElementById('contractorsGrid').innerHTML = p.contractors.map(c => {
       const paid = p.transactions.filter(t => t.contractor_id === c.id && t.type === 'expense').reduce((s, t) => s + t.amount, 0);
       const pct = c.budget > 0 ? Math.min(100, Math.round((paid / c.budget) * 100)) : 0;
       return `<div class="c-card" onclick="openContractorDetail('${c.id}')"><div style="display:flex;justify-content:space-between;"><strong>👷 ${c.name}</strong><span class="c-tag">${c.role}</span></div><div style="margin-top:8px;font-size:0.88rem;">المدفوع: <strong>${fmt(paid)}</strong> / الاتفاق: <strong>${fmt(c.budget)}</strong></div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div></div>`;
-    }).join('') || '<div class="empty">لا يوجد مقاولون</div>';
+    }).join('') || '<div class="empty">لا يوجد مقاولون في هذا المشروع</div>';
+
     renderLedger(rows);
+    onCategoryChange();
   }
 
   function renderLedger(rows) {
@@ -742,6 +815,21 @@
   }
 
   function toggleTheme() { state.dark = !state.dark; document.body.classList.toggle('dark', state.dark); saveLocal(); if (document.getElementById('tab-analytics').classList.contains('active')) renderAnalytics(); }
+  function exportBackupJSON() {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+    a.download = `accounts-backup-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+  }
+  function importBackupJSON(e) {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try { sanitizeState(JSON.parse(r.result)); document.body.classList.toggle('dark', state.dark); fillCategories(); renderAll(); showToast('تمت استعادة النسخة الاحتياطية'); }
+      catch (err) { showToast('ملف غير صالح'); }
+    };
+    r.readAsText(f); e.target.value = '';
+  }
   function exportCSV() {
     const p = getProject();
     let csv = '\uFEFFم,البيان,دائن,مدين,تاريخ,التصنيف,الطريقة,السند\n';
@@ -759,10 +847,10 @@
   }
   function setDefaultDate() { const d = new Date().toISOString().slice(0,10); document.getElementById('txDate').value = d; document.getElementById('cpDate').value = d; }
 
-  try { const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); if (raw && raw.projects && raw.projects.length) state = Object.assign(state, raw); } catch (e) {}
+  try { sanitizeState(JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null')); } catch (e) {}
   document.body.classList.toggle('dark', !!state.dark);
   setDefaultDate(); fillCategories(); renderAll();
-  if (Number(localStorage.getItem(SESSION_KEY) || 0) > Date.now()) { document.getElementById('lockScreen').classList.add('hide'); document.body.classList.remove('locked'); pullFromSheet(false); }
+  if (Number(localStorage.getItem(SESSION_KEY) || 0) > Date.now()) { document.getElementById('lockScreen').classList.add('hide'); document.body.classList.remove('locked'); }
 </script>
 </body>
 </html>
