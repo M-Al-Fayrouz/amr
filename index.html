@@ -124,7 +124,6 @@
     .btn-primary { background: var(--blue); color: #fff; }
     .btn-glass { background: rgba(255,255,255,0.13); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
     .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
-    .btn-copper { background: var(--copper); color: #fff; }
     .btn-success { background: var(--emerald); color: #fff; }
     .btn-danger { background: var(--rose-bg); color: var(--rose); }
     .btn-sm { padding: 6px 10px; min-height: 34px; font-size: 0.79rem; border-radius: 9px; }
@@ -260,6 +259,7 @@
     </div>
     <div class="top-actions">
       <button class="btn btn-glass btn-sm" onclick="openCatModal()">⚙️ البنود</button>
+      <button class="btn btn-glass btn-sm" onclick="pullFromCloud(true)">🔄 تحديث</button>
       <button class="btn btn-glass btn-sm" onclick="exportCSV()">📥 CSV</button>
       <button class="btn btn-glass btn-sm" onclick="printA4()">🖨️ طباعة A4</button>
       <button class="btn btn-glass btn-sm" onclick="toggleTheme()" id="themeBtn">🌙 ليلي</button>
@@ -455,14 +455,15 @@
 
 <script>
   const SECRET_PIN = '2370';
-  const STORAGE_KEY = 'amr_zidan_isolated_db_v2';
-  const SESSION_KEY = 'amr_zidan_isolated_session_v2';
+  const STORAGE_KEY = 'amr_zidan_isolated_db_v3';
+  const SESSION_KEY = 'amr_zidan_isolated_session_v3';
   const CLOUD_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwXO48PQdDlDkyE46yEhg_joc22Zsb6X7Y6w_YGBr0CBGYi_rQB_2gO_AZxvQL8H-wU/exec';
   const DEFAULT_CATS = ['دفعة','دفعات مقاولين','طلبات سباكة','طلبات كهرباء','مشتريات وخامات','يوميات','أعمال ميدانية','مصاريف إدارية','مستخلصات','عهد ومهمات','مصروفات هندسية','تراخيص ورسوم','نقل وانتقالات','تحصيلات عملاء','دفعة مقدمة','مستخلص جاري','إيرادات أخرى','أخرى'];
 
-  let pinDigits = '', projectModalMode = 'create', activeContractorId = null, chartExp = null, chartCmp = null;
+  let pinDigits = '', projectModalMode = 'create', activeContractorId = null, chartExp = null, chartCmp = null, initialPulled = false;
   let state = {
     currentProjectId: 'proj_1',
+    updatedAt: 0,
     dark: false,
     categories: DEFAULT_CATS.slice(),
     projects: [
@@ -510,6 +511,7 @@
 
     state.currentProjectId = validIds.has(String(raw.currentProjectId)) ? String(raw.currentProjectId) : state.projects[0].id;
     state.dark = !!raw.dark;
+    if (raw.updatedAt) state.updatedAt = Number(raw.updatedAt);
     if (Array.isArray(raw.categories) && raw.categories.length) state.categories = raw.categories.map(String);
     saveLocal();
   }
@@ -519,15 +521,60 @@
     return { ...p, contractors: (p.contractors || []).filter(c => c.project_id === p.id), transactions: (p.transactions || []).filter(t => t.project_id === p.id) };
   }
 
-  function syncQuietly() {
-    const p = getProject();
+  function pushProjectToCloud() {
     if (!CLOUD_ENDPOINT) return;
+    const p = getProject();
+    state.updatedAt = Date.now();
+    saveLocal();
     fetch(CLOUD_ENDPOINT, {
       method: 'POST',
       mode: 'no-cors',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'push', project: p.name, rows: p.transactions, categories: state.categories })
+      body: JSON.stringify({
+        action: 'push_project',
+        project: p,
+        categories: state.categories,
+        updatedAt: state.updatedAt
+      })
     }).catch(() => {});
+  }
+
+  function pullFromCloud(showMsg = false) {
+    if (!CLOUD_ENDPOINT) return;
+    const cbName = '__db_cb_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+    const script = document.createElement('script');
+    const timer = setTimeout(() => { cleanup(); if (showMsg) showToast('تعذر التحديث'); }, 8000);
+
+    function cleanup() {
+      clearTimeout(timer);
+      delete window[cbName];
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+
+    window[cbName] = function (data) {
+      cleanup();
+      if (!data || !data.ok || !Array.isArray(data.projects)) {
+        if (showMsg) showToast('تعذر قراءة البيانات');
+        return;
+      }
+      if (!data.projects.length) return;
+      const remoteTs = Number(data.updatedAt || 0);
+      if (remoteTs && state.updatedAt && remoteTs < state.updatedAt && !showMsg) return;
+      sanitizeState({
+        ...state,
+        projects: data.projects,
+        categories: Array.isArray(data.categories) && data.categories.length ? data.categories : state.categories,
+        updatedAt: remoteTs || state.updatedAt
+      });
+      fillCategories();
+      renderAll(false);
+      if (showMsg) showToast('تم التحديث');
+    };
+
+    const sep = CLOUD_ENDPOINT.includes('?') ? '&' : '?';
+    script.src = `${CLOUD_ENDPOINT}${sep}callback=${cbName}&_=${Date.now()}`;
+    script.onerror = () => { cleanup(); if (showMsg) showToast('تعذر الاتصال'); };
+    document.body.appendChild(script);
   }
 
   function renderPinDots(mode = '') {
@@ -543,7 +590,7 @@
       if (pinDigits === SECRET_PIN) {
         localStorage.setItem(SESSION_KEY, String(Date.now() + 3600000));
         renderPinDots('success');
-        setTimeout(() => { document.getElementById('lockScreen').classList.add('hide'); document.body.classList.remove('locked'); pinDigits = ''; renderPinDots(); renderAll(); }, 180);
+        setTimeout(() => { document.getElementById('lockScreen').classList.add('hide'); document.body.classList.remove('locked'); pinDigits = ''; renderPinDots(); renderAll(true); }, 180);
       } else {
         document.getElementById('pinError').textContent = 'الرمز غير صحيح';
         setTimeout(() => { pinDigits = ''; renderPinDots(); }, 350);
@@ -584,15 +631,15 @@
   function addCat() {
     const v = document.getElementById('newCatName').value.trim(); if (!v) return;
     if (!state.categories.includes(v)) state.categories.push(v);
-    document.getElementById('newCatName').value = ''; saveLocal(); fillCategories(); openCatModal();
+    document.getElementById('newCatName').value = ''; saveLocal(); pushProjectToCloud(); fillCategories(); openCatModal();
   }
   function moveCat(i, d) {
     const j = i + d; if (j < 0 || j >= state.categories.length) return;
     [state.categories[i], state.categories[j]] = [state.categories[j], state.categories[i]];
-    saveLocal(); fillCategories(); openCatModal();
+    saveLocal(); pushProjectToCloud(); fillCategories(); openCatModal();
   }
-  function delCat(i) { state.categories.splice(i, 1); saveLocal(); fillCategories(); openCatModal(); }
-  function resetCats() { state.categories = DEFAULT_CATS.slice(); saveLocal(); fillCategories(); openCatModal(); showToast('تمت استعادة البنود'); }
+  function delCat(i) { state.categories.splice(i, 1); saveLocal(); pushProjectToCloud(); fillCategories(); openCatModal(); }
+  function resetCats() { state.categories = DEFAULT_CATS.slice(); saveLocal(); pushProjectToCloud(); fillCategories(); openCatModal(); showToast('تمت استعادة البنود'); }
 
   function openProjectModal(mode) {
     projectModalMode = mode; const p = getProject();
@@ -613,7 +660,7 @@
       const target = state.projects.find(x => x.id === state.currentProjectId);
       target.name = name; target.location = location;
     }
-    saveLocal(); closeModal('projectModal'); renderAll(); showToast('تم حفظ المشروع');
+    saveLocal(); pushProjectToCloud(); closeModal('projectModal'); renderAll(false); showToast('تم حفظ المشروع');
   }
   function switchProject(id) {
     state.currentProjectId = id; saveLocal();
@@ -621,14 +668,14 @@
     document.getElementById('filterType').value = 'all';
     document.getElementById('filterCategory').value = 'all';
     document.getElementById('filterMethod').value = 'all';
-    renderAll();
+    renderAll(false);
     if (document.getElementById('tab-analytics').classList.contains('active')) renderAnalytics();
   }
   function deleteProject() {
     if (state.projects.length <= 1 || !confirm('حذف المشروع وجميع حركاته ومقاوليه؟')) return;
     state.projects = state.projects.filter(p => p.id !== state.currentProjectId);
     state.currentProjectId = state.projects[0].id;
-    saveLocal(); renderAll();
+    saveLocal(); renderAll(false);
   }
 
   function saveTransaction(e) {
@@ -644,7 +691,7 @@
       category: cat, method: document.getElementById('txMethod').value,
       ref: document.getElementById('txRef').value.trim(), note: document.getElementById('txNote').value.trim()
     });
-    saveLocal(); syncQuietly(); e.target.reset(); setDefaultDate(); fillCategories(); renderAll();
+    saveLocal(); pushProjectToCloud(); e.target.reset(); setDefaultDate(); fillCategories(); renderAll(false);
     showToast('تم الحفظ'); openTab('ledger');
   }
 
@@ -666,20 +713,20 @@
     const target = state.projects.find(x => x.id === state.currentProjectId);
     const t = target.transactions.find(x => x.id === document.getElementById('editTxId').value); if (!t) return;
     Object.assign(t, { type: document.getElementById('editTxType').value, date: document.getElementById('editTxDate').value, amount: parseFloat(document.getElementById('editTxAmount').value), category: document.getElementById('editTxCategory').value, method: document.getElementById('editTxMethod').value, ref: document.getElementById('editTxRef').value.trim(), note: document.getElementById('editTxNote').value.trim() });
-    saveLocal(); syncQuietly(); closeModal('editTxModal'); renderAll(); showToast('تم التعديل');
+    saveLocal(); pushProjectToCloud(); closeModal('editTxModal'); renderAll(false); showToast('تم التعديل');
   }
   function deleteTransaction(id) {
     if (!confirm('حذف هذه الحركة نهائياً؟')) return;
     const target = state.projects.find(x => x.id === state.currentProjectId);
     target.transactions = target.transactions.filter(x => x.id !== id);
-    saveLocal(); syncQuietly(); renderAll();
+    saveLocal(); pushProjectToCloud(); renderAll(false);
   }
 
   function saveContractor(e) {
     e.preventDefault();
     const target = state.projects.find(x => x.id === state.currentProjectId);
     target.contractors.push({ id: uid('con'), project_id: target.id, name: document.getElementById('cName').value.trim(), role: document.getElementById('cRole').value.trim(), phone: document.getElementById('cPhone').value.trim(), budget: parseFloat(document.getElementById('cBudget').value) || 0 });
-    saveLocal(); e.target.reset(); closeModal('addContractorModal'); renderAll(); showToast('تم إضافة المقاول');
+    saveLocal(); pushProjectToCloud(); e.target.reset(); closeModal('addContractorModal'); renderAll(false); showToast('تم إضافة المقاول');
   }
   function openContractorDetail(id) {
     activeContractorId = id; const p = getProject();
@@ -699,13 +746,13 @@
     const target = state.projects.find(x => x.id === state.currentProjectId);
     const c = target.contractors.find(x => x.id === activeContractorId);
     target.transactions.push({ id: uid('tx'), project_id: target.id, contractor_id: c.id, type: 'expense', date: document.getElementById('cpDate').value, amount: parseFloat(document.getElementById('cpAmount').value), category: 'دفعات مقاولين', method: document.getElementById('cpMethod').value, ref: document.getElementById('cpRef').value.trim(), note: `${c.name} - ${document.getElementById('cpNote').value.trim()}` });
-    saveLocal(); syncQuietly(); e.target.reset(); setDefaultDate(); renderAll(); openContractorDetail(c.id); showToast('تم تسجيل الدفعة');
+    saveLocal(); pushProjectToCloud(); e.target.reset(); setDefaultDate(); renderAll(false); openContractorDetail(c.id); showToast('تم تسجيل الدفعة');
   }
   function deleteCurrentContractor() {
     if (!confirm('حذف المقاول؟')) return;
     const target = state.projects.find(x => x.id === state.currentProjectId);
     target.contractors = target.contractors.filter(x => x.id !== activeContractorId);
-    saveLocal(); closeModal('contractorModal'); renderAll();
+    saveLocal(); pushProjectToCloud(); closeModal('contractorModal'); renderAll(false);
   }
 
   function openTab(id, btn) {
@@ -716,7 +763,7 @@
     if (id === 'analytics') renderAnalytics();
   }
 
-  function renderAll() {
+  function renderAll(shouldPull = false) {
     const p = getProject();
     document.getElementById('projectSelect').innerHTML = state.projects.map(x => `<option value="${x.id}" ${x.id===p.id?'selected':''}>${x.name}</option>`).join('');
     const loc = document.getElementById('projectLocationBadge');
@@ -743,6 +790,7 @@
     }).join('') || '<div class="empty">لا يوجد مقاولون في هذا المشروع</div>';
 
     renderLedger(rows); onCategoryChange();
+    if (shouldPull && !initialPulled) { initialPulled = true; pullFromCloud(false); }
   }
 
   function renderLedger(rows) {
@@ -797,8 +845,10 @@
 
   try { sanitizeState(JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null')); } catch (e) {}
   document.body.classList.toggle('dark', !!state.dark);
-  setDefaultDate(); fillCategories(); renderAll();
-  if (Number(localStorage.getItem(SESSION_KEY) || 0) > Date.now()) { document.getElementById('lockScreen').classList.add('hide'); document.body.classList.remove('locked'); }
+  setDefaultDate(); fillCategories();
+  const unlocked = Number(localStorage.getItem(SESSION_KEY) || 0) > Date.now();
+  renderAll(unlocked);
+  if (unlocked) { document.getElementById('lockScreen').classList.add('hide'); document.body.classList.remove('locked'); }
 </script>
 </body>
 </html>
